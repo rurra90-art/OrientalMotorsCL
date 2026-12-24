@@ -609,7 +609,7 @@ dialog.sheet { margin: 0 auto 0 0; height: 100%; max-height: 100%; width: min(34
       <input id="q" type="search" placeholder="Busca por código, OEM, repuesto o vehículo" aria-label="Buscar" autocomplete="off">
     </div>
     <div class="acts">
-      <a class="act" href="categoria/" style="text-decoration:none" title="Ofertas"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8Z"/><circle cx="7.5" cy="7.5" r="1.5"/></svg><span class="lbl">Ofertas</span></a>
+      <a class="act" id="bOf" href="#/ofertas" style="text-decoration:none" title="Ofertas"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8Z"/><circle cx="7.5" cy="7.5" r="1.5"/></svg><span class="lbl">Ofertas</span></a>
       <button class="act" id="bCuenta" type="button">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>
         <span class="lbl" id="lCuenta">Ingresar</span>
@@ -650,7 +650,7 @@ dialog.sheet { margin: 0 auto 0 0; height: 100%; max-height: 100%; width: min(34
   <span class="lbl">WhatsApp</span>
 </button>
 
-<script src="datos.js?v=202612241044"></script>
+<script src="datos.js?v=202612241113"></script>
 <script>
 (function () {
   "use strict";
@@ -707,7 +707,10 @@ dialog.sheet { margin: 0 auto 0 0; height: 100%; max-height: 100%; width: min(34
   });
 
   // ---------------- estado
-  const S = { q: "", fam: "", sub: "", marca: "", modelo: "", motor: "", anio: "", orden: "rel", vista: store.get("om_vista", "grid"), lim: PAGE, miAuto: false };
+  const S = { q: "", fam: "", sub: "", marca: "", modelo: "", motor: "", anio: "", orden: "rel", vista: store.get("om_vista", "grid"), lim: PAGE, miAuto: false, of: false };
+  // Ofertas (#/ofertas) es el mismo catalogo, con sus filtros, ficha y carrito, acotado a los productos marcados con "of"
+  const casa = () => (S.of ? "#/ofertas" : "#/");
+  const enSeccion = i => !S.of || !!i.of;
 
   const appMatch = (a, v) => (!v.marca || a[0] === v.marca) && (!v.modelo || a[1] === v.modelo) && (!v.motor || a[2] === v.motor)
     && (!v.anio || !a[6] || (a[6] <= +v.anio && +v.anio <= a[7]));
@@ -761,7 +764,7 @@ dialog.sheet { margin: 0 auto 0 0; height: 100%; max-height: 100%; width: min(34
   }
   function renderVeh() {
     const enKit = location.hash.startsWith("#/mantencion");
-    const base = ITEMS.filter(i => (enKit ? esKit(i) : listable(i, S.q) && fitsQ(i, S.q) && fitsFam(i, S.fam, S.sub)));
+    const base = ITEMS.filter(i => (enKit ? esKit(i) : enSeccion(i) && listable(i, S.q) && fitsQ(i, S.q) && fitsFam(i, S.fam, S.sub)));
     const c = vehOptions(base, curVeh());
     fillSelect($("#vMarca"), "Todas las marcas", c.marca, S.marca, ordenMarca, cap);
     fillSelect($("#vModelo"), S.marca ? "Todos los modelos" : "Elige marca", c.modelo, S.modelo, (a, b) => a.localeCompare(b, "es", { numeric: true }));
@@ -783,7 +786,7 @@ dialog.sheet { margin: 0 auto 0 0; height: 100%; max-height: 100%; width: min(34
     S.lim = PAGE; refresh();
   }
   function limpiarCatalogo() { S.q = ""; $("#q").value = ""; S.fam = ""; S.sub = ""; S.orden = "rel"; }
-  function inicio() { limpiarCatalogo(); setVeh({}); S.miAuto = false; if (location.hash !== "#/" && location.hash !== "") go("#/"); window.scrollTo(0, 0); }
+  function inicio() { S.of = false; limpiarCatalogo(); setVeh({}); S.miAuto = false; if (location.hash !== "#/" && location.hash !== "") go("#/"); window.scrollTo(0, 0); }
   // al cambiar marca o modelo se parte de cero (categoria y busqueda incluidas); motor y año solo afinan
   $("#vMarca").onchange = e => { limpiarCatalogo(); setVeh({ marca: e.target.value }); };
   $("#vModelo").onchange = e => { limpiarCatalogo(); setVeh({ marca: S.marca, modelo: e.target.value }); };
@@ -794,7 +797,7 @@ dialog.sheet { margin: 0 auto 0 0; height: 100%; max-height: 100%; width: min(34
   function famCounts() {
     const v = curVeh(), f = new Map(), s = new Map();
     for (const i of ITEMS) {
-      if (!listable(i, S.q) || !fitsQ(i, S.q) || !fitsVeh(i, v)) continue;
+      if (!enSeccion(i) || !listable(i, S.q) || !fitsQ(i, S.q) || !fitsVeh(i, v)) continue;
       f.set(i.f, (f.get(i.f) || 0) + 1);
       s.set(i.f + "|" + i.s, (s.get(i.f + "|" + i.s) || 0) + 1);
     }
@@ -809,7 +812,7 @@ dialog.sheet { margin: 0 auto 0 0; height: 100%; max-height: 100%; width: min(34
     const c = famCounts();
     const tot = [...c.f.values()].reduce((a, b) => a + b, 0);
     let h = `<h3>Categorías ${S.fam ? '<button class="link" type="button" data-fam="">Ver todas</button>' : ""}</h3><ul class="tree">`;
-    h += `<li><button class="fbtn${!S.fam ? " sel" : ""}" type="button" data-fam=""><span class="nm">Todos los productos</span><span class="n">${tot}</span></button></li>`;
+    h += `<li><button class="fbtn${!S.fam ? " sel" : ""}" type="button" data-fam=""><span class="nm">${S.of ? "Todas las ofertas" : "Todos los productos"}</span><span class="n">${tot}</span></button></li>`;
     for (const [f, subs] of ALLFAM) {
       const n = c.f.get(f) || 0, open = S.fam === f;
       if (!n && !open) { h += `<li class="zero"><button class="fbtn" type="button" data-fam="${esc(f)}" aria-expanded="false">${ICON.car}<span class="nm">${esc(f)}</span><span class="n">0</span></button></li>`; continue; }
@@ -831,7 +834,7 @@ dialog.sheet { margin: 0 auto 0 0; height: 100%; max-height: 100%; width: min(34
       if (!f) S.sub = "";
       S.lim = PAGE;
       if (root.closest("dialog")) root.closest("dialog").close();
-      go("#/");
+      go(casa());
     });
   }
 
@@ -920,8 +923,9 @@ dialog.sheet { margin: 0 auto 0 0; height: 100%; max-height: 100%; width: min(34
   // ---------------- vista catalogo
   function filtrados() {
     const v = curVeh();
-    let l = ITEMS.filter(i => listable(i, S.q) && fitsQ(i, S.q) && fitsFam(i, S.fam, S.sub) && fitsVeh(i, v));
+    let l = ITEMS.filter(i => enSeccion(i) && listable(i, S.q) && fitsQ(i, S.q) && fitsFam(i, S.fam, S.sub) && fitsVeh(i, v));
     if (S.orden === "rel") l.sort((a, b) => (!!b.i.length - !!a.i.length) || (Math.min(b.a.length, 6) - Math.min(a.a.length, 6)) || a.d.localeCompare(b.d, "es"));
+    else if (S.orden === "pmen" || S.orden === "pmay") l.sort((a, b) => (b.pr > 0) - (a.pr > 0) || (S.orden === "pmen" ? a.pr - b.pr : b.pr - a.pr));
     else if (S.orden === "az") l.sort((a, b) => a.d.localeCompare(b.d, "es"));
     else if (S.orden === "cod") l.sort((a, b) => a.c.localeCompare(b.c));
     return l;
@@ -970,25 +974,26 @@ dialog.sheet { margin: 0 auto 0 0; height: 100%; max-height: 100%; width: min(34
     const l = filtrados();
     const v = curVeh();
     const veh = vehOn(v) ? [cap(v.marca), v.modelo, v.motor, v.anio].filter(Boolean).join(" ") : "";
-    const titulo = S.sub || S.fam || (S.q ? `Resultados para “${S.q}”` : "Todos los repuestos");
+    const titulo = S.sub || S.fam || (S.q ? `Resultados para “${S.q}”` : S.of ? "Ofertas" : "Todos los repuestos");
     const chips = [];
+    if (S.of) chips.push(`<button class="chip on" type="button" data-x="of">Ofertas <span class="x">×</span></button>`);
     if (S.q) chips.push(`<button class="chip on" type="button" data-x="q">Búsqueda: ${esc(S.q)} <span class="x">×</span></button>`);
     if (veh) chips.push(`<button class="chip on" type="button" data-x="veh">${esc(veh)} <span class="x">×</span></button>`);
     if (S.fam) chips.push(`<button class="chip on" type="button" data-x="fam">${esc(S.sub ? S.fam + " › " + S.sub : S.fam)} <span class="x">×</span></button>`);
-    const portada = !S.q && !S.fam && !vehOn(v);
+    const portada = !S.of && !S.q && !S.fam && !vehOn(v);
     let h = (portada ? heroHTML() + promoHTML() : "") + `<div class="layout"><aside class="side" id="side" aria-label="Categorías">${treeHTML()}</aside><section aria-live="polite">
       <div class="tools"><div>
-        <div class="crumbs"><button type="button" data-crumb="">Inicio</button>${S.fam ? ` › <button type="button" data-crumb="f">${esc(S.fam)}</button>` : ""}${S.sub ? ` › <b>${esc(S.sub)}</b>` : ""}</div>
+        <div class="crumbs"><button type="button" data-crumb="">Inicio</button>${S.of ? ` › <button type="button" data-crumb="of">Ofertas</button>` : ""}${S.fam ? ` › <button type="button" data-crumb="f">${esc(S.fam)}</button>` : ""}${S.sub ? ` › <b>${esc(S.sub)}</b>` : ""}</div>
         <div class="ttl">${esc(titulo)}</div>
         <div class="cnt"><b>${l.length}</b> producto${l.length === 1 ? "" : "s"}${veh ? ` para <b>${esc(veh)}</b>` : ""}</div>
       </div><div class="right">
         <button class="btn btn-fil" type="button" id="bFil">${ICON.fil} Categorías</button>
-        <select id="orden" aria-label="Ordenar"><option value="rel">Más relevantes</option><option value="az">Nombre A–Z</option><option value="cod">Código</option></select>
+        <select id="orden" aria-label="Ordenar"><option value="rel">Más relevantes</option><option value="pmen">Menor precio</option><option value="pmay">Mayor precio</option><option value="az">Nombre A–Z</option><option value="cod">Código</option></select>
         <div class="seg" role="group" aria-label="Vista"><button type="button" data-vista="grid" aria-pressed="${S.vista === "grid"}" title="Cuadrícula">${ICON.grid}</button><button type="button" data-vista="rows" aria-pressed="${S.vista === "rows"}" title="Filas">${ICON.rows}</button></div>
       </div></div>
       ${chips.length ? `<div class="active-chips">${chips.join("")}</div>` : ""}`;
     if (!l.length) {
-      h += `<div class="empty"><b>No encontramos repuestos con esos filtros</b>Prueba quitando el año o el motor, o busca por código / OEM.</div>`;
+      h += `<div class="empty"><b>No encontramos repuestos con esos filtros</b>Prueba quitando el año o el motor, o busca por código / OEM.${S.of ? `<br><button class="btn" type="button" id="bTodo" style="margin-top:12px">Buscar en todo el catálogo</button>` : ""}</div>`;
     } else {
       h += `<div class="grid${S.vista === "rows" ? " rows" : ""}">${l.slice(0, S.lim).map(i => card(i)).join("")}</div>`;
       if (l.length > S.lim) h += `<div class="more"><button class="btn" type="button" id="bMas">Ver más productos (${l.length - S.lim})</button></div>`;
@@ -1001,6 +1006,7 @@ dialog.sheet { margin: 0 auto 0 0; height: 100%; max-height: 100%; width: min(34
     if (portada) h += reelsHTML();
     h += `</section></div>`;
     $("#app").innerHTML = h;
+    $("#bTodo") && ($("#bTodo").onclick = () => { S.of = false; S.lim = PAGE; go("#/"); });
     $("#orden").value = S.orden;
     $("#orden").onchange = e => { S.orden = e.target.value; renderCatalogo(); };
     document.querySelectorAll("[data-vista]").forEach(b => b.onclick = () => { S.vista = b.dataset.vista; store.set("om_vista", S.vista); renderCatalogo(); });
@@ -1008,10 +1014,11 @@ dialog.sheet { margin: 0 auto 0 0; height: 100%; max-height: 100%; width: min(34
     $("#bFil").onclick = () => { const d = $("#dFil"); d.innerHTML = `<div class="dh"><h2>Categorías</h2><button class="xbtn" type="button" onclick="this.closest('dialog').close()">Cerrar</button></div><div class="side">${treeHTML()}</div>`; bindTree(d); d.showModal(); };
     document.querySelectorAll("[data-x]").forEach(b => b.onclick = () => {
       const k = b.dataset.x;
+      if (k === "of") { S.of = false; S.lim = PAGE; go("#/"); return; }
       if (k === "q") { S.q = ""; $("#q").value = ""; } else if (k === "veh") { setVeh({}); return; } else { S.fam = ""; S.sub = ""; }
       S.lim = PAGE; refresh();
     });
-    document.querySelectorAll("[data-crumb]").forEach(b => b.onclick = () => { if (!b.dataset.crumb) { inicio(); return; } S.sub = ""; S.lim = PAGE; refresh(); });
+    document.querySelectorAll("[data-crumb]").forEach(b => b.onclick = () => { if (!b.dataset.crumb) { inicio(); return; } if (b.dataset.crumb === "of") S.fam = ""; S.sub = ""; S.lim = PAGE; refresh(); });
     bindTree($("#side"));
     bindComun($("#app"));
     if (portada) { bindHero(); bindReels(); } else clearInterval(heroTimer);
@@ -1169,13 +1176,13 @@ dialog.sheet { margin: 0 auto 0 0; height: 100%; max-height: 100%; width: min(34
     $("#bQ") && ($("#bQ").onclick = () => $("#calidades").scrollIntoView({ behavior: "smooth", block: "start" }));
     document.querySelectorAll("[data-q]").forEach(b => b.onclick = () => { const n = $("#qn"); n.value = Math.max(1, (+n.value || 1) + +b.dataset.q); });
     $("#bAdd").onclick = () => addCarro(i.c, Math.max(1, +$("#qn").value || 1));
-    $("[data-back]").onclick = () => history.length > 1 ? history.back() : go("#/");
-    document.querySelectorAll("[data-crumbf]").forEach(b => b.onclick = () => { S.fam = b.dataset.crumbf; S.sub = b.dataset.crumbs || ""; S.lim = PAGE; go("#/"); });
+    $("[data-back]").onclick = () => history.length > 1 ? history.back() : go(casa());
+    document.querySelectorAll("[data-crumbf]").forEach(b => b.onclick = () => { S.fam = b.dataset.crumbf; S.sub = b.dataset.crumbs || ""; S.lim = PAGE; go(casa()); });
     bindComun($("#app"), i.f);
   }
   function bindComun(root, fam) {
     root.querySelectorAll("[data-add]").forEach(b => b.onclick = e => { e.preventDefault(); addCarro(b.dataset.add, 1, b); });
-    root.querySelectorAll("[data-gosub]").forEach(b => b.onclick = () => { S.fam = fam || S.fam; S.sub = b.dataset.gosub; S.lim = PAGE; go("#/"); window.scrollTo(0, 0); });
+    root.querySelectorAll("[data-gosub]").forEach(b => b.onclick = () => { S.fam = fam || S.fam; S.sub = b.dataset.gosub; S.lim = PAGE; go(casa()); window.scrollTo(0, 0); });
   }
 
   // ---------------- visor de fotos en grande
@@ -1552,10 +1559,14 @@ dialog.sheet { margin: 0 auto 0 0; height: 100%; max-height: 100%; width: min(34
 
   // ---------------- busqueda, ruteo, util
   let tq;
-  $("#q").addEventListener("input", e => { clearTimeout(tq); tq = setTimeout(() => { S.q = e.target.value.trim(); S.lim = PAGE; if (location.hash.startsWith("#/p/") || location.hash === "#/pago" || location.hash === "#/mantencion" || location.hash === "#/videos") go("#/"); else refresh(); }, 180); });
+  $("#q").addEventListener("input", e => { clearTimeout(tq); tq = setTimeout(() => { S.q = e.target.value.trim(); S.lim = PAGE; if (location.hash.startsWith("#/p/") || location.hash === "#/pago" || location.hash === "#/mantencion" || location.hash === "#/videos") go(casa()); else refresh(); }, 180); });
   function toast(t) { const el = $("#toast"); el.textContent = t; el.classList.add("show"); clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove("show"), 1700); }
   function go(h) { if (location.hash === h) refresh(); else location.hash = h; }
+  $("#bOf").onclick = e => { e.preventDefault(); limpiarCatalogo(); S.lim = PAGE; go("#/ofertas"); window.scrollTo(0, 0); };
   function refresh() {
+    const ruta = location.hash.split("?")[0];
+    if (ruta === "#/ofertas") S.of = true;
+    else if (!ruta.startsWith("#/p/")) S.of = false;   // la ficha recuerda si se venia de Ofertas
     renderVeh();
     const h = decodeURIComponent(location.hash.slice(1) || "/");
     clearInterval(heroTimer);
