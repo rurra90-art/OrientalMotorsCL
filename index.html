@@ -409,6 +409,8 @@ dialog.sheet { margin: 0 auto 0 0; height: 100%; max-height: 100%; width: min(34
 .qhint:hover { text-decoration: underline; }
 
 /* compatibilidades principales (segun parque) */
+.bnota { margin: 0 0 14px; padding: 10px 14px; border-radius: 10px; border: 1px solid var(--line-2); border-left: 4px solid var(--band); background: var(--surface); font-size: 14px; }
+.ebtns { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 14px; }
 .kc { min-width: 0; display: flex; flex-wrap: wrap; gap: 5px; }
 .kc span { display: inline-flex; align-items: center; gap: 5px; max-width: 100%; font-size: 12px; font-weight: 600; line-height: 1.25; color: var(--brand); background: var(--brand-soft); border-radius: 8px; padding: 3px 8px 3px 6px; }
 .kc span svg { flex: none; } .kc span b { font-weight: 600; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -662,7 +664,7 @@ dialog.sheet { margin: 0 auto 0 0; height: 100%; max-height: 100%; width: min(34
   <span class="lbl">WhatsApp</span>
 </button>
 
-<script src="datos.js?v=202612241212"></script>
+<script src="datos.js?v=202612241352"></script>
 <script>
 (function () {
   "use strict";
@@ -714,7 +716,6 @@ dialog.sheet { margin: 0 auto 0 0; height: 100%; max-height: 100%; width: min(34
 
   // texto de busqueda precalculado
   ITEMS.forEach(i => {
-    i._h = norm([i.c, i.d, i.m, i.p, i.f, i.s, (i.o || []).join(" "), [...new Set((i.a || []).map(a => a[0] + " " + a[1] + " " + a[2]))].join(" ")].join(" "));
     i._hc = norm(i.c + " " + (i.o || []).join(" ")).replace(/[\s\-.]/g, "");
   });
 
@@ -732,25 +733,192 @@ dialog.sheet { margin: 0 auto 0 0; height: 100%; max-height: 100%; width: min(34
     && (!v.anio || !a[6] || (a[6] <= +v.anio && +v.anio <= a[7]));
   const vehOn = v => !!(v.marca || v.modelo || v.motor || v.anio);
   const fitsVeh = (i, v) => !vehOn(v) || (i.a || []).some(a => appMatch(a, v));
-  const fitsQ = (i, q) => {
-    if (!q) return true;
-    const toks = norm(q).split(/\s+/).filter(Boolean);
-    const qc = norm(q).replace(/[\s\-.]/g, "");
-    if (qc.length >= 5 && i._hc.includes(qc)) return true;
-    return toks.every(t => i._h.includes(t));
-  };
   const fitsFam = (i, f, s) => (!f || i.f === f) && (!s || i.s === s);
   // x = entro solo como otra calidad o para el kit, sin foto: no se lista (salvo busqueda por su codigo)
   const listable = (i, q) => !i.x || (q && norm(q).replace(/[\s\-.]/g, "").length >= 5 && i._hc.includes(norm(q).replace(/[\s\-.]/g, "")));
+  // ---------------- buscador: entiende pieza + marca + modelo + motor + cilindrada + combustible + año (ver prueba_buscador.js)
+  // Los datos del vehiculo tienen que cumplirse juntos en UNA misma aplicacion del producto.
+  // El indice se arma la primera vez que se usa, para no demorar la carga de la pagina.
+  const creaBuscador = () => {
+    const comp = s => norm(s).replace(/[^A-Z0-9]/g, "");
+    const VACIAS = new Set("DE DEL LA EL LOS LAS UN UNA PARA POR CON Y O EN A AL MI TU SU ANO ANOS DESDE HASTA REPUESTO REPUESTOS AUTO AUTOS CAMIONETA VEHICULO MARCA MODELO LT LTS L CC BUSCO NECESITO QUIERO PRECIO VALOR COMPRAR BENZ".split(" "));
+    const FRASES = [[/\b(MOTOR|BURRO) (DE )?(ARRANQUE|PARTIDA)\b/g, "MOTOR PARTIDA"], [/\bFILTROS? (DE |DEL )?(CABINA|HABITACULO|HABITACION|AIRE ACONDICIONADO|A\/C|AC)\b/g, "FILTRO POLEN"],
+      [/\b(FILTROS?|BOMBAS?|ESTANQUE|FLOTADOR|TAPA|CANERIA) (DE )?(BENCINA|PETROLEO|GASOLINA|DIESEL|GASOIL)\b/g, "$1 COMBUSTIBLE"], [/\b(REPARTICION|SINCRONIZACION|TIEMPO)\b/g, "DISTRIBUCION"], [/\bGRAND I ?10\b/g, "I10"], [/\bHI LUX\b/g, "HILUX"], [/\bCAJA (DE )?DIRECCION\b/g, "CREMALLERA"], [/\bDER\b/g, "DERECHO"], [/\bIZQ\b/g, "IZQUIERDO"], [/\bTRAS\b/g, "TRASERO"], [/\bDEL\.? (?=(DERECH|IZQUIERD))/g, "DELANTERO "], [/\bSSANG YONG\b/g, "SSANGYONG"],
+      [/\bANTI ?NIEBLA\b/g, "NEBLINERO"], [/\bSILENT ?BLOCKS?\b/g, "BUJE"], [/(\d)\s+(CC|LTS?|LITROS?)\b/g, "$1$2"], [/\b(\d{4})\s*(?:-|\/|AL?|HASTA)\s*(\d{4})\b/g, "$1 $2"]];
+    const SIN = {};
+    ["FAROL FARO FOCO OPTICO", "EMPAQUETADURA JUNTA", "EMBRAGUE CLOCHE CLUTCH", "CAZOLETA COPELA", "CALIPER MORDAZA", "PALIER SEMIEJE HOMOCINETICA", "ESPEJO RETROVISOR", "GUARDAFANGO TAPABARRO", "CAPO CAPOT", "PLUMILLA LIMPIAPARABRISA",
+      "INYECTOR TOBERA", "ESPIRAL RESORTE", "BUJE GOMA", "REFRIGERANTE COOLANT ANTICONGELANTE", "ACEITE LUBRICANTE", "MASCARA PARRILLA REJILLA", "MANILLA MANIJA TIRADOR", "CHAPA CERRADURA", "TAMBOR CAMPANA", "BALATA ZAPATA", "SENALIZACION INTERMITENTE",
+      "CILINDRO BOMBIN", "PARACHOQUE DEFENSA BUMPER", "FLUJOMETRO MAF", "OXIGENO LAMBDA", "ALZAVIDRIO ELEVAVIDRIO", "MANGUERA MANGUITO", "RELAY RELE", "KIT JUEGO SET", "IZQUIERD LH", "DERECH RH", "POLEN CABINA", "TELECOMANDO CONTROL", "PIOLA CABLE", "ROTULA MUNON", "LUZ LUCES", "ESTANDAR STD", "LIQUIDO FLUIDO"
+    ].forEach(l => { const g = l.split(" "); g.forEach(w => (SIN[w] = g)); });
+    const raiz = w => {
+      if (w === "LUCES") return "LUZ";
+      if (w.length > 4 && !/\d/.test(w)) w = /[RLNDZ]ES$/.test(w) ? w.slice(0, -2) : w.replace(/([AEIOU])S$/, "$1");
+      return w.replace(/^(DERECH|IZQUIERD|DELANTER|TRASER|HIDRAULIC|ELECTRIC|MECANIC|CROMAD|INTERN|EXTERN)[OA]$/, "$1");
+    };
+    const partir = s => { const r = new Set(); norm(s).split(/[\s;()+]+|,(?!\d)/).forEach(x => { const c = comp(x); if (c) r.add(c); x.split(/[^A-Z0-9]+/).forEach(y => y && r.add(y)); }); return r; };
+    const cc = s => { const n = parseFloat(String(s).replace(",", ".")); return !n ? 0 : n > 50 ? Math.round(n / 100) / 10 : n; };
+    // indices: palabra -> productos que la tienen en el texto; y diccionarios de marca, modelo y motor
+    const VOC = new Map(), MARCAS = new Map([["VW", "VOLKSWAGEN"], ["MERCEDES", "MERCEDES BENZ"], ["CHEVY", "CHEVROLET"]]), MODELOS = new Map(), MOTORES = new Set(), FREC = new Map();
+    const COMUNES = new Set(["VAN", "BUS", "ONE", "FIT", "SUP", "POP", "UNIVERSAL"]);
+    ITEMS.forEach(i => {
+      i._tit = partir(i.d); if (/CAJA DE DIRECCION/.test(norm(i.d))) i._tit.add("CREMALLERA"); i._w1 = norm(i.d).split(/[^A-Z0-9]+/)[0]; i._sub = partir(i.f + " " + i.s);
+      const w = new Set([...i._tit, ...i._sub, ...partir([i.m, i.p, i.c, ...(i.t || []).map(x => x[1])].join(" "))]);
+      w.forEach(x => { if (!VOC.has(x)) VOC.set(x, []); VOC.get(x).push(i); });
+      (i.a || []).forEach(a => {
+        if (a[0] && a[0] !== "UNIVERSAL") MARCAS.set(comp(a[0]), a[0]);
+        if (a[1]) { MODELOS.set(comp(a[1]), a[1]); FREC.set(a[1], (FREC.get(a[1]) || 0) + 1); }
+        if (a[2]) a[2].split(/[\s/]+/).forEach(m => { const c = comp(m); if (c.length > 1) MOTORES.add(c); });
+      });
+    });
+    const LMOT = [...MOTORES];
+    const esModelo = (k, trasMarca) => MODELOS.has(k) && !COMUNES.has(k) && (/^\d+$/.test(k) ? trasMarca || /^[1-9](\d[1-9]|[1-9]0)$|^[345]00[78]$/.test(k) : k.length > 1 || trasMarca);
+    const dist = (a, b, max) => {                       // letras cambiadas, sobrantes, faltantes o invertidas
+      if (Math.abs(a.length - b.length) > max) return 99;
+      let p2 = [], p = Array.from({ length: b.length + 1 }, (_, j) => j);
+      for (let x = 1; x <= a.length; x++) {
+        const f = [x]; let mn = x;
+        for (let y = 1; y <= b.length; y++) {
+          f[y] = Math.min(p[y] + 1, f[y - 1] + 1, p[y - 1] + (a[x - 1] !== b[y - 1]));
+          if (x > 1 && y > 1 && a[x - 1] === b[y - 2] && a[x - 2] === b[y - 1]) f[y] = Math.min(f[y], p2[y - 2] + 1);
+          mn = Math.min(mn, f[y]);
+        }
+        if (mn > max) return 99; p2 = p; p = f;
+      }
+      return p[b.length];
+    };
+    const enModelo = (a, m) => a[1] === m || a[1].startsWith(m + " ");
+    const enMotor = (a, t) => comp(a[2]).startsWith(t) || a[2].split(/[\s/]+/).some(m => comp(m).startsWith(t));
+
+    function leer(q) {
+      let s = " " + norm(q) + " "; FRASES.forEach(([r, x]) => (s = s.replace(r, x)));
+      const tk = s.split(/\s+/).flatMap(x => (/\d/.test(x) ? [x] : x.split(/[/,;]+/))).map(x => x.replace(/^[^A-Z0-9]+|[^A-Z0-9]+$/g, "")).filter(Boolean);
+      const T = [], anios = []; let trasMarca = false, hayModelo = false;
+      for (let n = 0; n < tk.length; n++) {
+        const x = tk[n]; let hit = null;
+        for (let k = Math.min(3, tk.length - n); k >= 1 && !hit; k--) {
+          const j = comp(tk.slice(n, n + k).join(""));
+          if (k > 1 && tk.slice(n + 1, n + k).some(y => /^(19|20)\d\d$/.test(y) || /^\d[.,]\d/.test(y))) continue;
+          if (MARCAS.has(j)) hit = { tipo: "marca", v: MARCAS.get(j), k };
+          else if (esModelo(j, trasMarca)) hit = { tipo: "modelo", v: MODELOS.get(j), k };
+        }
+        if (hit) { T.push({ ...hit, txt: tk.slice(n, n + hit.k).join(" ") }); trasMarca = hit.tipo === "marca"; hayModelo = hayModelo || hit.tipo === "modelo"; n += hit.k - 1; continue; }
+        trasMarca = false;
+        if (VACIAS.has(x)) continue;
+        let m;
+        if ((m = x.match(/^((?:19[5-9]|20[0-3])\d)$/))) { anios.push(+m[1]); continue; }
+        if (hayModelo && /^\d\d$/.test(x) && (+x <= 30 || +x >= 60)) { anios.push(+x <= 30 ? 2000 + +x : 1900 + +x); continue; }
+        if (((m = x.match(/^(\d[.,]\d)(?:L|LTS?|LITROS?|CC)?$/)) && cc(m[1]) >= 0.6) || (m = x.match(/^(\d{3,4})CC$/)) || ((m = x.match(/^(\d{1,2}00)$/)) && +m[1] >= 800 && +m[1] <= 6000)) { T.push({ tipo: "cc", v: cc(m[1]), txt: x }); continue; }
+        if (/^(DIESEL|PETROLER[OA]|PETROLEO|GASOIL)$/.test(x)) { T.push({ tipo: "comb", v: "DIESEL", txt: x }); continue; }
+        if (/^(BENCINA|BENCINER[OA]|GASOLINA)$/.test(x)) { T.push({ tipo: "comb", v: "BENCINA", txt: x }); continue; }
+        if (/^HIBRID[OA]$/.test(x)) { T.push({ tipo: "comb", v: "HIBRIDO", txt: x }); continue; }
+        if (/^0[.,]\d\d?$/.test(x)) { T.push({ tipo: "texto", v: comp(x).padEnd(3, "0"), txt: x }); continue; }   // sobremedidas 0.25, 0.50
+        const c = comp(x);
+        if (x === "MOTOR" && tk[n + 1] && (/^\d[.,]\d|^\d{4}$/.test(tk[n + 1]) || LMOT.some(y => /\d/.test(comp(tk[n + 1])) && y.startsWith(comp(tk[n + 1]))))) continue;
+        if (c.length > 1 && /\d/.test(c) && /[A-Z]/.test(c) && LMOT.some(y => y.startsWith(c))) { T.push({ tipo: "motor", v: c, txt: x }); continue; }
+        T.push({ tipo: "texto", v: c, txt: x });
+      }
+      if (anios.length) { const a = Math.min(...anios), b = Math.max(...anios); T.push({ tipo: "anio", v: [a, b], txt: a === b ? String(a) : a + "-" + b }); }
+      return T;
+    }
+    // texto: productos que tienen la palabra (o un sinonimo) en titulo, categoria, marca, codigo o ficha
+    function prodTexto(t) {
+      const r = raiz(t), al = [r, ...(SIN[r] || [])], S2 = new Set();
+      for (const [w, l] of VOC) if (al.some(x => w.startsWith(x) || (x.length > 4 && raiz(w) === x))) l.forEach(i => S2.add(i));
+      if (t.length >= 4 && /\d/.test(t)) ITEMS.forEach(i => { if (i._hc.includes(t)) S2.add(i); });
+      return S2;
+    }
+    const hayModeloPref = t => t.length > 1 && [...MODELOS.values(), ...MARCAS.values()].some(m => m.split(" ").some(w => w.startsWith(t)));
+    function corrige(t) {
+      if (/\d/.test(t.v) || t.v.length < 4) return null;
+      const max = t.v.length >= 7 ? 2 : 1; let mejor = null;
+      const mira = (w, tipo, v, fr) => { if (w.length < 4 || /\d/.test(w)) return; const d = dist(t.v, w, max); if (d <= max && (!mejor || d < mejor.d || (d === mejor.d && fr > mejor.fr))) mejor = { d, fr, tipo, v, txt: w }; };
+      MODELOS.forEach((v, k) => mira(k, "modelo", v, FREC.get(v) || 0)); MARCAS.forEach((v, k) => mira(k, "marca", v, 500));
+      VOC.forEach((l, w) => mira(w, "texto", w, l.length)); Object.keys(SIN).forEach(w => mira(w, "texto", w, 1));
+      return mejor;
+    }
+    const pred = t => t.tipo === "marca" ? a => a[0] === t.v : t.tipo === "modelo" ? a => enModelo(a, t.v) : t.tipo === "motor" ? a => enMotor(a, t.v) : t.tipo === "cc" ? a => Math.abs(cc(a[3]) - t.v) < 0.05
+      : t.tipo === "comb" ? a => !a[4] || a[4] === t.v : t.tipo === "anio" ? a => !a[6] || (a[6] <= t.v[1] && t.v[0] <= a[7]) : a => t.v.length > 1 && (a[0] + " " + a[1]).split(" ").some(w => w.startsWith(t.v));
+    // producto sin aplicaciones cargadas: se revisa lo que dice el titulo
+    function porTitulo(i, t) {
+      const d = norm(i.d);
+      if (t.tipo === "marca" || t.tipo === "modelo") return (" " + d.replace(/[^A-Z0-9]+/g, " ") + " ").includes(" " + t.v.replace(/[^A-Z0-9]+/g, " ") + " ");
+      if (t.tipo === "motor") return [...i._tit].some(w => w.startsWith(t.v));
+      if (t.tipo === "cc") return (d.match(/\b\d[.,]\d\b/g) || []).some(x => Math.abs(cc(x) - t.v) < 0.05);
+      if (t.tipo === "anio") { const y = (d.match(/\b(19|20)\d\d\b/g) || []).map(Number); return !!y.length && Math.min(...y) <= t.v[1] && t.v[0] <= (y.length > 1 || !/\d\s*-|DESDE/.test(d) ? Math.max(...y) : 2099); }
+      return true;
+    }
+    const PAR = {}; [["DELANTER", "TRASER"], ["IZQUIERD", "DERECH"], ["SUPERIOR", "INFERIOR"], ["INTERIOR", "EXTERIOR"]].forEach(([a, b]) => { PAR[a] = b; PAR[b] = a; });
+    const esPos = t => t.tipo === "texto" && !!PAR[raiz(t.v)];
+    function filtrar(T, base) {
+      const Q = T.map(t => ({ t, p: pred(t), s: t.tipo === "texto" ? (t.s || (t.s = prodTexto(t.v))) : null }));
+      return base.filter(i => {
+        const f = Q.filter(x => !(x.s && x.s.has(i)));
+        if (!f.length) return true;
+        const ap = (i.a || []).filter(a => a[0] !== "UNIVERSAL");
+        if (!ap.length) return f.every(x => x.t.tipo !== "texto" && porTitulo(i, x.t));
+        if (ap.some(a => f.every(x => x.p(a)))) return true;
+        const g = f.filter(x => !(x.t.tipo === "motor" && !ap.some(x.p) && porTitulo(i, x.t)));   // el titulo nombra el motor y la aplicacion no
+        return g.length < f.length && ap.some(a => g.every(x => x.p(a)));
+      });
+    }
+    function puntaje(i, T, qc) {
+      let p = comp(i.c) === qc ? 200 : qc.length >= 5 && i._hc.includes(qc) ? 60 : 0;
+      const tx = T.filter(t => t.tipo === "texto").map(t => { const r = raiz(t.v); return [r, ...(SIN[r] || [])]; });
+      tx.forEach((al, n) => {
+        if (al.some(r => i._w1.startsWith(r))) p += n ? 3 : 9; else if (al.some(r => [...i._tit].some(w => w.startsWith(r)))) p += 3;
+        if ([...i._sub].some(w => w.startsWith(al[0]))) p += 2;
+      });
+      T.forEach(t => { if (t.tipo === "modelo") { if (porTitulo(i, t)) p += 2; if ((i.k || []).some(k => norm(k[0]).includes(t.v))) p += 2; } });
+      if (tx.some(al => al[0] === "FAROL" || al[0] === "FARO" || al[0] === "FOCO" || al[0] === "OPTICO") && /NEBLINERO|LATERAL|SENALIZACION|PATENTE/.test(norm(i.d))) p -= 8;   // quien pide un farol busca el principal
+      return p + (i.i.length ? 4 : 0) + (i.tv ? 2 - i.tv / 200 : 0);
+    }
+    const nom = s => s.split(" ").map(w => (/\d/.test(w) || /^(BMW|MG|BYD|JAC|JMC|GAC|DFM|DFSK|FAW|DAF|RAM|SWM|CRV|HRV|ASX)$/.test(w) ? w : cap(w))).join(" ");
+    const frase = T => { const f = T.filter(t => t.tipo !== "texto"), g = k => f.filter(t => t.tipo === k); return [...g("marca").map(t => nom(t.v)), ...g("modelo").map(t => nom(t.v)), ...g("motor").map(t => t.v), ...g("cc").map(t => t.v.toFixed(1)), ...g("comb").map(t => cap(t.v)), ...g("anio").map(t => t.txt)].join(" "); };
+
+    let ck = null, cv = null;
+    function correr(q) {
+      const clave = q + "|" + S.of + "|" + S.tv; if (ck === clave) return cv;
+      const qc = comp(q), base = ITEMS.filter(i => enSeccion(i) && listable(i, q)); let T = leer(q), nota = [];
+      const porCod = qc.length >= 5 && /\d/.test(qc) && (T.length === 1 || !T.some(t => t.tipo === "modelo" || t.tipo === "marca")) ? base.filter(i => i._hc.includes(qc)) : [];
+      T = T.map(t => {                                   // palabra que no existe en el catalogo: se corrige si se parece a una que si
+        if (t.tipo !== "texto") return t; t.s = prodTexto(t.v);
+        if (t.s.size || hayModeloPref(t.v) || porCod.length) return t;
+        const c = corrige(t); if (!c) return { ...t, nada: true };
+        nota.push(`Buscamos <b>${esc(c.txt.toLowerCase())}</b> en vez de “${esc(t.txt.toLowerCase())}”.`); return { tipo: c.tipo, v: c.v, txt: c.txt };
+      });
+      let l = T.length ? filtrar(T, base) : porCod.length ? [] : base, usa = T;
+      if (!l.length && !porCod.length && T.length > 1) {  // nada exacto: se suelta un dato y se avisa. Marca, modelo y codigos no se sueltan
+        // orden: combustible, posicion (si el titulo no dice la contraria), cilindrada, año, motor y al final otra palabra. Siempre queda al menos la pieza
+        const auto = T.some(t => t.tipo === "modelo" || t.tipo === "marca"), de = k => T.filter(t => t.tipo === k), piezas = de("texto").filter(t => !esPos(t));
+        const sueltos = [...de("comb"), ...T.filter(esPos), ...de("cc"), ...de("anio"), ...(auto ? de("motor") : []), ...(auto || de("motor").length ? piezas.filter((t, n) => (n > 0 || t.nada) && !(/\d/.test(t.v) && t.v.length > 4)).reverse() : [])];
+        const contra = (i, f) => f.filter(esPos).some(t => { const r = raiz(t.v), w = [...i._tit]; return w.some(x => x.startsWith(PAR[r])) && !w.some(x => x.startsWith(r)); });
+        const sirve = f => { const u = T.filter(t => !f.includes(t)); if (!u.length || (piezas.length && !piezas.some(t => u.includes(t)))) return null; const x = filtrar(u, base).filter(i => !contra(i, f)); if (!x.length) return null; l = x; usa = u; return f; };
+        const nada = sueltos.filter(t => t.nada); let f = nada.length && sirve(nada);
+        for (const t of sueltos) { if (f) break; f = sirve([...new Set([...nada, t])]); }
+        for (let n = 2; !f && n <= sueltos.length; n++) f = sirve([...new Set([...nada, ...sueltos.slice(0, n)])]);
+        if (f) { const d = f.map(t => "“" + esc(t.txt.toLowerCase()) + "”").join(" y "); nota.push(`No encontramos resultados con ${d}. Te mostramos los más parecidos: confirma que le sirva a tu auto.`); }
+      }
+      const ok = new Set([...porCod, ...l]), solo = T.filter(t => t.tipo !== "texto"), veh = usa.filter(t => t.tipo !== "texto").map(pred), sc = new Map();
+      ok.forEach(i => sc.set(i, puntaje(i, usa, qc)));
+      ck = clave; cv = { ok, sc, nota: nota.join(" "), sug: !ok.size && solo.length && solo.length < T.length && filtrar(solo, base).length ? frase(solo) : "", veh: porCod.length && !l.length ? "" : frase(usa), ap: veh.length ? a => veh.every(p => p(a)) : null };
+      return cv;
+    }
+    return { correr, leer };
+  };
+  let _bus = null; const BUSCA = { correr: q => (_bus = _bus || creaBuscador()).correr(q), leer: q => (_bus = _bus || creaBuscador()).leer(q) };
+  const fitsQ = (i, q) => !q || BUSCA.correr(q).ok.has(i);
+  // vehiculo elegido arriba + datos de vehiculo escritos en la busqueda: la misma aplicacion tiene que cumplir ambos
+  const fitsVQ = (i, v) => { const p = S.q && BUSCA.correr(S.q).ap; return !vehOn(v) || (p ? (i.a || []).some(a => appMatch(a, v) && p(a)) : fitsVeh(i, v)); };
   const curVeh = () => ({ marca: S.marca, modelo: S.modelo, motor: S.motor, anio: S.anio });
 
   // ---------------- selects de vehiculo en cascada (se alimentan del resto de filtros)
-  function vehOptions(base, v) {
+  function vehOptions(base, v, ap) {
     // base: productos ya filtrados por busqueda/familia. Devuelve opciones con conteo de productos para cada nivel.
     const cnt = { marca: new Map(), modelo: new Map(), motor: new Map(), anio: new Map(), lbl: new Map() };
     for (const i of base) {
       const seen = { marca: new Set(), modelo: new Set(), motor: new Set(), anio: new Set() };
       for (const a of (i.a || [])) {
+        if (ap && !ap(a)) continue;               // solo vehiculos que calzan con lo escrito en el buscador
         if (ORDEN_MARCA.includes(a[0])) seen.marca.add(a[0]);
         if (v.marca && a[0] !== v.marca) continue;
         if (v.marca) seen.modelo.add(a[1]);
@@ -781,7 +949,7 @@ dialog.sheet { margin: 0 auto 0 0; height: 100%; max-height: 100%; width: min(34
   function renderVeh() {
     const enKit = location.hash.startsWith("#/mantencion");
     const base = ITEMS.filter(i => (enKit ? esKit(i) : enSeccion(i) && listable(i, S.q) && fitsQ(i, S.q) && fitsFam(i, S.fam, S.sub)));
-    const c = vehOptions(base, curVeh());
+    const c = vehOptions(base, curVeh(), !enKit && S.q ? BUSCA.correr(S.q).ap : null);
     fillSelect($("#vMarca"), "Todas las marcas", c.marca, S.marca, ordenMarca, cap);
     fillSelect($("#vModelo"), S.marca ? "Todos los modelos" : "Elige marca", c.modelo, S.modelo, (a, b) => a.localeCompare(b, "es", { numeric: true }));
     fillSelect($("#vMotor"), S.modelo ? "Todos los motores" : "Elige modelo", c.motor, S.motor, c.motorOrd, c.motorLbl);
@@ -813,7 +981,7 @@ dialog.sheet { margin: 0 auto 0 0; height: 100%; max-height: 100%; width: min(34
   function famCounts() {
     const v = curVeh(), f = new Map(), s = new Map();
     for (const i of ITEMS) {
-      if (!enSeccion(i) || !listable(i, S.q) || !fitsQ(i, S.q) || !fitsVeh(i, v)) continue;
+      if (!enSeccion(i) || !listable(i, S.q) || !fitsQ(i, S.q) || !fitsVQ(i, v)) continue;
       f.set(i.f, (f.get(i.f) || 0) + 1);
       s.set(i.f + "|" + i.s, (s.get(i.f + "|" + i.s) || 0) + 1);
     }
@@ -941,8 +1109,9 @@ dialog.sheet { margin: 0 auto 0 0; height: 100%; max-height: 100%; width: min(34
   // ---------------- vista catalogo
   function filtrados() {
     const v = curVeh();
-    let l = ITEMS.filter(i => enSeccion(i) && listable(i, S.q) && fitsQ(i, S.q) && fitsFam(i, S.fam, S.sub) && fitsVeh(i, v));
-    if (S.orden === "rel" && S.tv) l.sort((a, b) => a.tv - b.tv);
+    let l = ITEMS.filter(i => enSeccion(i) && listable(i, S.q) && fitsQ(i, S.q) && fitsFam(i, S.fam, S.sub) && fitsVQ(i, v));
+    if (S.orden === "rel" && S.tv && !S.q) l.sort((a, b) => a.tv - b.tv);
+    else if (S.orden === "rel" && S.q) { const m = BUSCA.correr(S.q).sc; l.sort((a, b) => m.get(b) - m.get(a) || a.d.localeCompare(b.d, "es", { numeric: true })); }
     else if (S.orden === "rel") l.sort((a, b) => (!!b.i.length - !!a.i.length) || (Math.min(b.a.length, 6) - Math.min(a.a.length, 6)) || a.d.localeCompare(b.d, "es"));
     else if (S.orden === "pmen" || S.orden === "pmay") l.sort((a, b) => (b.pr > 0) - (a.pr > 0) || (S.orden === "pmen" ? a.pr - b.pr : b.pr - a.pr));
     else if (S.orden === "az") l.sort((a, b) => a.d.localeCompare(b.d, "es"));
@@ -993,6 +1162,7 @@ dialog.sheet { margin: 0 auto 0 0; height: 100%; max-height: 100%; width: min(34
     const l = filtrados();
     const v = curVeh();
     const veh = vehOn(v) ? [cap(v.marca), v.modelo, v.motor, v.anio].filter(Boolean).join(" ") : "";
+    const bq = S.q ? BUSCA.correr(S.q) : null, para = veh || (bq && l.length ? bq.veh : "");
     const titulo = S.sub || S.fam || (S.q ? `Resultados para “${S.q}”` : seccion() || "Todos los repuestos");
     const chips = [];
     if (seccion()) chips.push(`<button class="chip on" type="button" data-x="of">${seccion()} <span class="x">×</span></button>`);
@@ -1004,15 +1174,17 @@ dialog.sheet { margin: 0 auto 0 0; height: 100%; max-height: 100%; width: min(34
       <div class="tools"><div>
         <div class="crumbs"><button type="button" data-crumb="">Inicio</button>${seccion() ? ` › <button type="button" data-crumb="of">${seccion()}</button>` : ""}${S.fam ? ` › <button type="button" data-crumb="f">${esc(S.fam)}</button>` : ""}${S.sub ? ` › <b>${esc(S.sub)}</b>` : ""}</div>
         <div class="ttl">${esc(titulo)}</div>
-        <div class="cnt"><b>${l.length}</b> producto${l.length === 1 ? "" : "s"}${veh ? ` para <b>${esc(veh)}</b>` : ""}</div>
+        <div class="cnt"><b>${l.length}</b> producto${l.length === 1 ? "" : "s"}${para ? ` para <b>${esc(para)}</b>` : ""}</div>
       </div><div class="right">
         <button class="btn btn-fil" type="button" id="bFil">${ICON.fil} Categorías</button>
         <select id="orden" aria-label="Ordenar"><option value="rel">Más relevantes</option><option value="pmen">Menor precio</option><option value="pmay">Mayor precio</option><option value="az">Nombre A–Z</option><option value="cod">Código</option></select>
         <div class="seg" role="group" aria-label="Vista"><button type="button" data-vista="grid" aria-pressed="${S.vista === "grid"}" title="Cuadrícula">${ICON.grid}</button><button type="button" data-vista="rows" aria-pressed="${S.vista === "rows"}" title="Filas">${ICON.rows}</button></div>
       </div></div>
-      ${chips.length ? `<div class="active-chips">${chips.join("")}</div>` : ""}`;
+      ${chips.length ? `<div class="active-chips">${chips.join("")}</div>` : ""}${bq && bq.nota && l.length ? `<div class="bnota" role="status">${bq.nota}</div>` : ""}`;
     if (!l.length) {
-      h += `<div class="empty"><b>No encontramos repuestos con esos filtros</b>Prueba quitando el año o el motor, o busca por código / OEM.${seccion() ? `<br><button class="btn" type="button" id="bTodo" style="margin-top:12px">Buscar en todo el catálogo</button>` : ""}</div>`;
+      const btn = (id, t, pri) => `<button class="btn${pri ? " pri" : ""}" type="button" id="${id}">${t}</button>`;
+      h += `<div class="empty"><b>${S.q ? `No encontramos “${esc(S.q)}”${veh ? ` para ${esc(veh)}` : ""}` : "No encontramos repuestos con esos filtros"}</b>${S.q ? "Prueba con la pieza y el modelo, por ejemplo “filtro aceite hilux”, o con el código u OEM." : "Prueba quitando el año o el motor, o busca por código / OEM."}
+        <div class="ebtns">${seccion() ? btn("bTodo", "Buscar en todo el catálogo") : ""}${S.q && veh ? btn("bSinVeh", "Buscar sin filtrar por vehículo") : ""}${S.q && S.fam ? btn("bSinFam", "Buscar en todas las categorías") : ""}${bq && bq.sug ? btn("bSug", `Ver repuestos para ${esc(bq.sug)}`) : ""}${S.q ? btn("bPide", "Pedirlo por WhatsApp", 1) : ""}</div></div>`;
     } else {
       h += `<div class="grid${S.vista === "rows" ? " rows" : ""}">${l.slice(0, S.lim).map(i => card(i)).join("")}</div>`;
       if (l.length > S.lim) h += `<div class="more"><button class="btn" type="button" id="bMas">Ver más productos (${l.length - S.lim})</button></div>`;
@@ -1026,6 +1198,10 @@ dialog.sheet { margin: 0 auto 0 0; height: 100%; max-height: 100%; width: min(34
     h += `</section></div>`;
     $("#app").innerHTML = h;
     $("#bTodo") && ($("#bTodo").onclick = () => { S.of = S.tv = false; S.lim = PAGE; go("#/"); });
+    $("#bSinVeh") && ($("#bSinVeh").onclick = () => setVeh({}));
+    $("#bSinFam") && ($("#bSinFam").onclick = () => { S.fam = S.sub = ""; S.lim = PAGE; refresh(); });
+    $("#bSug") && ($("#bSug").onclick = () => { S.q = $("#q").value = bq.sug; S.fam = S.sub = ""; setVeh({}); });
+    $("#bPide") && ($("#bPide").onclick = () => abreWsp(`Hola, busco este repuesto y no lo encontré en la página: ${S.q}${veh ? `\nVehículo: ${veh}` : ""}\n¿Lo tienen?`));
     $("#orden").value = S.orden;
     $("#orden").onchange = e => { S.orden = e.target.value; renderCatalogo(); };
     document.querySelectorAll("[data-vista]").forEach(b => b.onclick = () => { S.vista = b.dataset.vista; store.set("om_vista", S.vista); renderCatalogo(); });
