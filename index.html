@@ -151,7 +151,7 @@ main { padding-block: 20px 64px; min-height: 60vh; }
 .ph .pdots i.on { width: 18px; background: var(--red); }
 .grid.rows .ph .pdots { bottom: 6px; }
 .ph .sf { position: absolute; left: 8px; top: 8px; font-size: 11px; font-weight: 600; background: rgba(82, 45, 131, .92); color: #fff; padding: 3px 8px; border-radius: 99px; max-width: calc(100% - 16px); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.cb { padding: 12px 14px 14px; display: grid; gap: 6px; flex: 1; align-content: start; }
+.cb { min-width: 0; padding: 12px 14px 14px; display: grid; gap: 6px; flex: 1; align-content: start; }
 .tag { font-family: var(--f-mono); font-weight: 600; font-size: 12px; background: var(--red); color: var(--red-ink); padding: 2px 8px; border-radius: 6px; letter-spacing: .03em; justify-self: start; word-break: break-all; }
 .cd { font-weight: 600; font-size: 14.5px; line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .cm { font-size: 12.5px; color: var(--muted); display: flex; flex-wrap: wrap; gap: 2px 10px; }
@@ -408,18 +408,35 @@ dialog.sheet { margin: 0 auto 0 0; height: 100%; max-height: 100%; width: min(34
 .qhint { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; color: var(--brand); background: var(--brand-soft); border: 0; border-radius: 99px; padding: 6px 12px; cursor: pointer; }
 .qhint:hover { text-decoration: underline; }
 
-/* elige tu calidad */
-.qwrap { padding: 16px 18px 18px; }
-.qintro { font-size: 13.5px; color: var(--muted); margin: 0 0 14px; }
-.qcols { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 14px; }
-.qcol { position: relative; display: flex; flex-direction: column; border: 1px solid var(--line-2); border-radius: 14px; background: var(--surface); overflow: hidden; }
-.qcol::before { content: ""; height: 5px; background: var(--qc); }
-.qcol.tO { --qc: var(--tO); --qs: var(--tO-soft); } .qcol.tP { --qc: var(--tP); --qs: var(--tP-soft); } .qcol.tE { --qc: var(--tE); --qs: var(--tE-soft); }
-.qcol.cur { border-color: var(--qc); box-shadow: 0 0 0 2px var(--qc) inset, var(--shadow); }
-.qhd { padding: 12px 14px 10px; background: var(--qs); display: grid; gap: 4px; }
-.qhd small { font-size: 12.5px; color: var(--muted); line-height: 1.3; }
-.qrib { position: absolute; top: 14px; right: 12px; font-size: 11px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; background: var(--red); color: #fff; padding: 3px 8px; border-radius: 6px; }
-.qbody { display: grid; grid-template-columns: 84px minmax(0, 1fr); gap: 12px; padding: 14px; align-items: start; }
+/* compatibilidades principales (segun parque) */
+.kc { min-width: 0; display: flex; flex-wrap: wrap; gap: 5px; }
+.kc span { display: inline-flex; align-items: center; gap: 5px; max-width: 100%; font-size: 12px; font-weight: 600; line-height: 1.25; color: var(--brand); background: var(--brand-soft); border-radius: 8px; padding: 3px 8px 3px 6px; }
+.kc span svg { flex: none; } .kc span b { font-weight: 600; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.kc span em { font-style: normal; font-weight: 500; color: var(--muted); white-space: nowrap; }
+.kc.lg span { font-size: 13.5px; padding: 5px 11px 5px 9px; }
+.tvb { position: absolute; left: 8px; top: 8px; font-size: 11px; font-weight: 700; background: var(--red); color: #fff; padding: 3px 8px; border-radius: 99px; }
+
+/* elige tu calidad + la otra parte: dos mitades */
+.duo { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 18px; align-items: stretch; }
+.duo.solo { grid-template-columns: minmax(0, 1fr); }
+.duo > .sec2 > h2 { font-size: 19px; padding: 10px 16px; }
+.duo > .sec2 > h2 small { font-size: 12.5px; }
+.qrow { display: grid; grid-template-columns: 60px minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 11px 16px; border-bottom: 1px solid var(--line); }
+.qrow:last-child { border-bottom: 0; }
+.qrow.cur { background: var(--bg); box-shadow: 4px 0 0 var(--qc) inset; }
+.qrow.tO { --qc: var(--tO); } .qrow.tP { --qc: var(--tP); } .qrow.tE { --qc: var(--tE); }
+.qrow .qimg { width: 60px; height: 60px; }
+.qrow .qinfo a { text-decoration: none; color: inherit; } .qrow .qinfo a:hover .qd { color: var(--brand); text-decoration: underline; }
+.qtop { display: flex; flex-wrap: wrap; align-items: center; gap: 5px 7px; }
+.qtop .cod { font-family: var(--f-mono); font-size: 11.5px; color: var(--muted); }
+.qrib { font-size: 10.5px; font-weight: 700; letter-spacing: .03em; text-transform: uppercase; background: var(--red); color: #fff; padding: 2px 7px; border-radius: 6px; }
+.eje { font-size: 11.5px; font-weight: 700; color: #fff; background: var(--red); padding: 2px 8px; border-radius: 99px; }
+.eje.co { color: var(--brand); background: var(--brand-soft); }
+.qr { display: grid; justify-items: end; gap: 5px; text-align: right; }
+.qr .price { font-size: 21px; } .qr .price.cons { font-size: 15px; }
+.qr .add { padding: 7px 11px; font-size: 13px; }
+@media (max-width: 900px) { .duo { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 640px) { .qrow { grid-template-columns: 52px minmax(0, 1fr) auto; gap: 10px; padding: 10px 12px; } .qrow .qimg { width: 52px; height: 52px; } .qr .add .lbl { display: none; } .qr .price { font-size: 18px; } }
 .qimg { width: 84px; height: 84px; border-radius: 10px; border: 1px solid var(--line); background: var(--photo); display: grid; place-items: center; overflow: hidden; color: #8a829c; }
 .qimg img { width: 100%; height: 100%; object-fit: contain; padding: 4px; }
 .qimg.vacia { background: var(--ph); }
@@ -427,15 +444,11 @@ dialog.sheet { margin: 0 auto 0 0; height: 100%; max-height: 100%; width: min(34
 .qinfo .tag { font-size: 11px; }
 .qinfo .qd { font-size: 13.5px; font-weight: 600; line-height: 1.25; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .qinfo .qm { font-size: 12.5px; color: var(--muted); }
-.qprice { padding: 0 14px; display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
-.qprice .price { font-size: 30px; }
 .dif { font-size: 12.5px; font-weight: 700; padding: 2px 8px; border-radius: 99px; }
 .dif.menos { color: var(--ok); background: var(--ok-soft); }
 .dif.mas { color: var(--muted); background: var(--bg); }
-.qact { margin-top: auto; padding: 12px 14px 14px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
-.qact .btn { padding: 8px 14px; font-size: 13.5px; }
 .vs { font-size: 12.5px; font-weight: 700; color: var(--qc); display: inline-flex; align-items: center; gap: 5px; }
-.qmas { border-top: 1px dashed var(--line-2); margin: 0 14px 12px; }
+.qmas { border-bottom: 1px solid var(--line); padding: 0 16px 6px; }
 .qmas summary { cursor: pointer; font-size: 13px; font-weight: 600; color: var(--brand); padding: 10px 0 4px; list-style: none; }
 .qmas summary::-webkit-details-marker { display: none; }
 .qmas a { display: flex; justify-content: space-between; gap: 10px; padding: 7px 0; font-size: 13px; text-decoration: none; border-bottom: 1px solid var(--line); }
@@ -609,6 +622,7 @@ dialog.sheet { margin: 0 auto 0 0; height: 100%; max-height: 100%; width: min(34
       <input id="q" type="search" placeholder="Busca por código, OEM, repuesto o vehículo" aria-label="Buscar" autocomplete="off">
     </div>
     <div class="acts">
+      <a class="act" id="bTop" href="#/top" style="text-decoration:none" title="Top ventas"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8M15 7h6v6"/></svg><span class="lbl">Top ventas</span></a>
       <a class="act" id="bOf" href="#/ofertas" style="text-decoration:none" title="Ofertas"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8Z"/><circle cx="7.5" cy="7.5" r="1.5"/></svg><span class="lbl">Ofertas</span></a>
       <button class="act" id="bCuenta" type="button">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>
@@ -650,7 +664,7 @@ dialog.sheet { margin: 0 auto 0 0; height: 100%; max-height: 100%; width: min(34
   <span class="lbl">WhatsApp</span>
 </button>
 
-<script src="datos.js?v=202612241119"></script>
+<script src="datos.js?v=202612241132"></script>
 <script>
 (function () {
   "use strict";
@@ -707,10 +721,14 @@ dialog.sheet { margin: 0 auto 0 0; height: 100%; max-height: 100%; width: min(34
   });
 
   // ---------------- estado
-  const S = { q: "", fam: "", sub: "", marca: "", modelo: "", motor: "", anio: "", orden: "rel", vista: store.get("om_vista", "grid"), lim: PAGE, miAuto: false, of: false };
-  // Ofertas (#/ofertas) es el mismo catalogo, con sus filtros, ficha y carrito, acotado a los productos marcados con "of"
-  const casa = () => (S.of ? "#/ofertas" : "#/");
-  const enSeccion = i => !S.of || !!i.of;
+  const S = { q: "", fam: "", sub: "", marca: "", modelo: "", motor: "", anio: "", orden: "rel", vista: store.get("om_vista", "grid"), lim: PAGE, miAuto: false, of: false, tv: false };
+  const AUTO = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 17h14M3 13l2-6h14l2 6v4H3z"/><circle cx="7.5" cy="17" r="1.8"/><circle cx="16.5" cy="17" r="1.8"/></svg>';
+  // k = 1 o 2 vehiculos principales del repuesto, los con mas parque en Chile
+  const kHTML = (i, lg) => (i.k || []).length ? `<div class="kc${lg ? " lg" : ""}">${i.k.map(([n, y]) => `<span>${AUTO}<b>${esc(n)}</b>${y ? `<em>${esc(lg ? y : y.replace(/\b(?:19|20)(\d\d)/g, "$1"))}</em>` : ""}</span>`).join("")}</div>` : "";
+  // Ofertas (#/ofertas) es el mismo catalogo, con sus filtros, ficha y carrito, acotado a los productos marcados con "of"; Top ventas (#/top), a los con puesto "tv"
+  const casa = () => (S.of ? "#/ofertas" : S.tv ? "#/top" : "#/");
+  const seccion = () => (S.of ? "Ofertas" : S.tv ? "Top ventas" : "");
+  const enSeccion = i => (!S.of || !!i.of) && (!S.tv || !!i.tv);
 
   const appMatch = (a, v) => (!v.marca || a[0] === v.marca) && (!v.modelo || a[1] === v.modelo) && (!v.motor || a[2] === v.motor)
     && (!v.anio || !a[6] || (a[6] <= +v.anio && +v.anio <= a[7]));
@@ -786,7 +804,7 @@ dialog.sheet { margin: 0 auto 0 0; height: 100%; max-height: 100%; width: min(34
     S.lim = PAGE; refresh();
   }
   function limpiarCatalogo() { S.q = ""; $("#q").value = ""; S.fam = ""; S.sub = ""; S.orden = "rel"; }
-  function inicio() { S.of = false; limpiarCatalogo(); setVeh({}); S.miAuto = false; if (location.hash !== "#/" && location.hash !== "") go("#/"); window.scrollTo(0, 0); }
+  function inicio() { S.of = S.tv = false; limpiarCatalogo(); setVeh({}); S.miAuto = false; if (location.hash !== "#/" && location.hash !== "") go("#/"); window.scrollTo(0, 0); }
   // al cambiar marca o modelo se parte de cero (categoria y busqueda incluidas); motor y año solo afinan
   $("#vMarca").onchange = e => { limpiarCatalogo(); setVeh({ marca: e.target.value }); };
   $("#vModelo").onchange = e => { limpiarCatalogo(); setVeh({ marca: S.marca, modelo: e.target.value }); };
@@ -812,7 +830,7 @@ dialog.sheet { margin: 0 auto 0 0; height: 100%; max-height: 100%; width: min(34
     const c = famCounts();
     const tot = [...c.f.values()].reduce((a, b) => a + b, 0);
     let h = `<h3>Categorías ${S.fam ? '<button class="link" type="button" data-fam="">Ver todas</button>' : ""}</h3><ul class="tree">`;
-    h += `<li><button class="fbtn${!S.fam ? " sel" : ""}" type="button" data-fam=""><span class="nm">${S.of ? "Todas las ofertas" : "Todos los productos"}</span><span class="n">${tot}</span></button></li>`;
+    h += `<li><button class="fbtn${!S.fam ? " sel" : ""}" type="button" data-fam=""><span class="nm">${S.of ? "Todas las ofertas" : S.tv ? "Todo el top" : "Todos los productos"}</span><span class="n">${tot}</span></button></li>`;
     for (const [f, subs] of ALLFAM) {
       const n = c.f.get(f) || 0, open = S.fam === f;
       if (!n && !open) { h += `<li class="zero"><button class="fbtn" type="button" data-fam="${esc(f)}" aria-expanded="false">${ICON.car}<span class="nm">${esc(f)}</span><span class="n">0</span></button></li>`; continue; }
@@ -845,6 +863,7 @@ dialog.sheet { margin: 0 auto 0 0; height: 100%; max-height: 100%; width: min(34
     return fitsVeh(i, v) ? `<span class="fit ok">${ICON.ok} Compatible</span>` : `<span class="fit no">No confirmado para tu vehículo</span>`;
   }
   function aplMini(i) {
+    if ((i.k || []).length) return "";      // ya muestra sus vehiculos principales
     const m = new Map();
     let otras = 0;
     for (const a of (i.a || [])) { if (!ORDEN_MARCA.includes(a[0])) { otras++; continue; } if (!m.has(a[0])) m.set(a[0], new Set()); m.get(a[0]).add(a[1]); }
@@ -859,7 +878,8 @@ dialog.sheet { margin: 0 auto 0 0; height: 100%; max-height: 100%; width: min(34
       <div class="cb">
         <span class="tag">${esc(i.c)}</span>
         <div class="cd">${esc(i.d)}</div>
-        <div class="cm">${tierHTML(i.q)}${i.m ? `<span>${esc(i.m)}</span>` : ""}${i.p ? `<span>${esc(cap(i.p))}</span>` : ""}</div>
+        ${kHTML(i)}
+        ${i.m || i.p ? `<div class="cm">${i.m ? `<span>${esc(i.m)}</span>` : ""}${i.p ? `<span>${esc(cap(i.p))}</span>` : ""}</div>` : ""}
         ${aplMini(i)}${fitBadge(i)}
         <div class="cf">${precio(i)}<button class="add" type="button" data-add="${esc(i.c)}">${ICON.cart}<span class="lbl">Agregar</span></button></div>
       </div></article>`;
@@ -924,7 +944,8 @@ dialog.sheet { margin: 0 auto 0 0; height: 100%; max-height: 100%; width: min(34
   function filtrados() {
     const v = curVeh();
     let l = ITEMS.filter(i => enSeccion(i) && listable(i, S.q) && fitsQ(i, S.q) && fitsFam(i, S.fam, S.sub) && fitsVeh(i, v));
-    if (S.orden === "rel") l.sort((a, b) => (!!b.i.length - !!a.i.length) || (Math.min(b.a.length, 6) - Math.min(a.a.length, 6)) || a.d.localeCompare(b.d, "es"));
+    if (S.orden === "rel" && S.tv) l.sort((a, b) => a.tv - b.tv);
+    else if (S.orden === "rel") l.sort((a, b) => (!!b.i.length - !!a.i.length) || (Math.min(b.a.length, 6) - Math.min(a.a.length, 6)) || a.d.localeCompare(b.d, "es"));
     else if (S.orden === "pmen" || S.orden === "pmay") l.sort((a, b) => (b.pr > 0) - (a.pr > 0) || (S.orden === "pmen" ? a.pr - b.pr : b.pr - a.pr));
     else if (S.orden === "az") l.sort((a, b) => a.d.localeCompare(b.d, "es"));
     else if (S.orden === "cod") l.sort((a, b) => a.c.localeCompare(b.c));
@@ -974,16 +995,16 @@ dialog.sheet { margin: 0 auto 0 0; height: 100%; max-height: 100%; width: min(34
     const l = filtrados();
     const v = curVeh();
     const veh = vehOn(v) ? [cap(v.marca), v.modelo, v.motor, v.anio].filter(Boolean).join(" ") : "";
-    const titulo = S.sub || S.fam || (S.q ? `Resultados para “${S.q}”` : S.of ? "Ofertas" : "Todos los repuestos");
+    const titulo = S.sub || S.fam || (S.q ? `Resultados para “${S.q}”` : seccion() || "Todos los repuestos");
     const chips = [];
-    if (S.of) chips.push(`<button class="chip on" type="button" data-x="of">Ofertas <span class="x">×</span></button>`);
+    if (seccion()) chips.push(`<button class="chip on" type="button" data-x="of">${seccion()} <span class="x">×</span></button>`);
     if (S.q) chips.push(`<button class="chip on" type="button" data-x="q">Búsqueda: ${esc(S.q)} <span class="x">×</span></button>`);
     if (veh) chips.push(`<button class="chip on" type="button" data-x="veh">${esc(veh)} <span class="x">×</span></button>`);
     if (S.fam) chips.push(`<button class="chip on" type="button" data-x="fam">${esc(S.sub ? S.fam + " › " + S.sub : S.fam)} <span class="x">×</span></button>`);
-    const portada = !S.of && !S.q && !S.fam && !vehOn(v);
-    let h = (portada ? heroHTML() + promoHTML() : "") + `<div class="layout"><aside class="side" id="side" aria-label="Categorías">${treeHTML()}</aside><section aria-live="polite">
+    const portada = !seccion() && !S.q && !S.fam && !vehOn(v);
+    let h = (portada ? heroHTML() + promoHTML() + topHTML() : "") + `<div class="layout"><aside class="side" id="side" aria-label="Categorías">${treeHTML()}</aside><section aria-live="polite">
       <div class="tools"><div>
-        <div class="crumbs"><button type="button" data-crumb="">Inicio</button>${S.of ? ` › <button type="button" data-crumb="of">Ofertas</button>` : ""}${S.fam ? ` › <button type="button" data-crumb="f">${esc(S.fam)}</button>` : ""}${S.sub ? ` › <b>${esc(S.sub)}</b>` : ""}</div>
+        <div class="crumbs"><button type="button" data-crumb="">Inicio</button>${seccion() ? ` › <button type="button" data-crumb="of">${seccion()}</button>` : ""}${S.fam ? ` › <button type="button" data-crumb="f">${esc(S.fam)}</button>` : ""}${S.sub ? ` › <b>${esc(S.sub)}</b>` : ""}</div>
         <div class="ttl">${esc(titulo)}</div>
         <div class="cnt"><b>${l.length}</b> producto${l.length === 1 ? "" : "s"}${veh ? ` para <b>${esc(veh)}</b>` : ""}</div>
       </div><div class="right">
@@ -993,7 +1014,7 @@ dialog.sheet { margin: 0 auto 0 0; height: 100%; max-height: 100%; width: min(34
       </div></div>
       ${chips.length ? `<div class="active-chips">${chips.join("")}</div>` : ""}`;
     if (!l.length) {
-      h += `<div class="empty"><b>No encontramos repuestos con esos filtros</b>Prueba quitando el año o el motor, o busca por código / OEM.${S.of ? `<br><button class="btn" type="button" id="bTodo" style="margin-top:12px">Buscar en todo el catálogo</button>` : ""}</div>`;
+      h += `<div class="empty"><b>No encontramos repuestos con esos filtros</b>Prueba quitando el año o el motor, o busca por código / OEM.${seccion() ? `<br><button class="btn" type="button" id="bTodo" style="margin-top:12px">Buscar en todo el catálogo</button>` : ""}</div>`;
     } else {
       h += `<div class="grid${S.vista === "rows" ? " rows" : ""}">${l.slice(0, S.lim).map(i => card(i)).join("")}</div>`;
       if (l.length > S.lim) h += `<div class="more"><button class="btn" type="button" id="bMas">Ver más productos (${l.length - S.lim})</button></div>`;
@@ -1006,7 +1027,7 @@ dialog.sheet { margin: 0 auto 0 0; height: 100%; max-height: 100%; width: min(34
     if (portada) h += reelsHTML();
     h += `</section></div>`;
     $("#app").innerHTML = h;
-    $("#bTodo") && ($("#bTodo").onclick = () => { S.of = false; S.lim = PAGE; go("#/"); });
+    $("#bTodo") && ($("#bTodo").onclick = () => { S.of = S.tv = false; S.lim = PAGE; go("#/"); });
     $("#orden").value = S.orden;
     $("#orden").onchange = e => { S.orden = e.target.value; renderCatalogo(); };
     document.querySelectorAll("[data-vista]").forEach(b => b.onclick = () => { S.vista = b.dataset.vista; store.set("om_vista", S.vista); renderCatalogo(); });
@@ -1014,7 +1035,7 @@ dialog.sheet { margin: 0 auto 0 0; height: 100%; max-height: 100%; width: min(34
     $("#bFil").onclick = () => { const d = $("#dFil"); d.innerHTML = `<div class="dh"><h2>Categorías</h2><button class="xbtn" type="button" onclick="this.closest('dialog').close()">Cerrar</button></div><div class="side">${treeHTML()}</div>`; bindTree(d); d.showModal(); };
     document.querySelectorAll("[data-x]").forEach(b => b.onclick = () => {
       const k = b.dataset.x;
-      if (k === "of") { S.of = false; S.lim = PAGE; go("#/"); return; }
+      if (k === "of") { S.of = S.tv = false; S.lim = PAGE; go("#/"); return; }
       if (k === "q") { S.q = ""; $("#q").value = ""; } else if (k === "veh") { setVeh({}); return; } else { S.fam = ""; S.sub = ""; }
       S.lim = PAGE; refresh();
     });
@@ -1033,28 +1054,32 @@ dialog.sheet { margin: 0 auto 0 0; height: 100%; max-height: 100%; width: min(34
     g.forEach(x => por.get(TIER[x.q] ? x.q : "E").push(x));
     const conPrecio = g.filter(x => x.pr > 0);
     const barato = conPrecio.length > 1 ? conPrecio.reduce((a, b) => (b.pr < a.pr ? b : a)) : null;
-    const cols = TORD.filter(q => por.get(q).length).map(q => {
+    const usadas = TORD.filter(q => por.get(q).length);
+    const filas = usadas.map(q => {
       const l = por.get(q).sort((a, b) => (b === i) - (a === i) || (b.pr > 0) - (a.pr > 0) || a.pr - b.pr || !!b.i.length - !!a.i.length);
-      const x = l[0], cur = x === i;
-      let dif = "";
-      if (!cur && x.pr > 0 && i.pr > 0) {
-        const d = x.pr - i.pr, pc = Math.round(Math.abs(d) / i.pr * 100);
-        dif = d < 0 ? `<span class="dif menos">Ahorras ${clp(-d)} (${pc}%)</span>` : d > 0 ? `<span class="dif mas">+${clp(d)} (${pc}%)</span>` : `<span class="dif mas">Mismo precio</span>`;
-      }
-      const mas = l.slice(1);
-      return `<div class="qcol t${q}${cur ? " cur" : ""}">${x === barato ? `<span class="qrib">Mejor precio</span>` : ""}
-        <div class="qhd">${tierHTML(q, true)}<small>${esc(TIER[q].d)}</small></div>
-        <div class="qbody">${cur ? thumbImg(x) : `<a href="#/p/${encodeURIComponent(x.c)}" aria-label="Ver ${esc(x.d)}">${thumbImg(x)}</a>`}
-          <div class="qinfo"><span class="tag">${esc(x.c)}</span><div class="qd">${esc(x.d)}</div><div class="qm">${[x.m, cap(x.p)].filter(Boolean).map(esc).join(" · ") || "&nbsp;"}</div></div></div>
-        <div class="qprice">${precio(x)}${dif}</div>
-        <div class="qact">${cur ? `<span class="vs">${ICON.ok} Estás viendo esta</span>` : `<a class="btn" href="#/p/${encodeURIComponent(x.c)}">Ver ficha</a><button class="add" type="button" data-add="${esc(x.c)}">${ICON.cart}<span class="lbl">Agregar</span></button>`}</div>
-        ${mas.length ? `<details class="qmas"><summary>${mas.length} opción${mas.length === 1 ? "" : "es"} más en ${TIER[q].n}</summary>${mas.map(y => `<a href="#/p/${encodeURIComponent(y.c)}"><span>${esc(y.c)} · ${esc(y.m || "Sin marca")}</span><b>${y.pr > 0 ? clp(y.pr) : "Consultar"}</b></a>`).join("")}</details>` : ""}
-      </div>`;
+      const n = usadas.length === 1 ? 4 : 1, mas = l.slice(n);      // una sola calidad: se ven las opciones de inmediato
+      const fila = x => { const cur = x === i; let dif = "";
+      if (!cur && x.pr > 0 && i.pr > 0) { const d = x.pr - i.pr; dif = d < 0 ? `<span class="dif menos">Ahorras ${clp(-d)}</span>` : d > 0 ? `<span class="dif mas">+${clp(d)}</span>` : ""; }
+      return filaHTML(x, `${tierHTML(q)}${x === barato ? `<span class="qrib">Mejor precio</span>` : ""}${dif}`, cur, "t" + q); };
+      return l.slice(0, n).map(fila).join("") + (mas.length ? `<details class="qmas"><summary>${mas.length} opción${mas.length === 1 ? "" : "es"} más en ${TIER[q].n}</summary>${mas.map(y => `<a href="#/p/${encodeURIComponent(y.c)}"><span>${esc(y.c)} · ${esc(y.m || "Sin marca")}</span><b>${y.pr > 0 ? clp(y.pr) : "Consultar"}</b></a>`).join("")}</details>` : "");
     });
-    const n = cols.length;
-    return `<section class="sec2" id="calidades" aria-label="Elige tu calidad"><h2>Elige tu calidad <small>${g.length} opciones para este mismo repuesto${n > 1 ? ` en ${n} calidades` : ""}</small></h2>
-      <div class="qwrap"><p class="qintro">Mismo repuesto, misma medida y aplicación: tú eliges entre la pieza original, una marca premium o la alternativa económica.</p><div class="qcols">${cols.join("")}</div></div></section>`;
+    return `<section class="sec2" id="calidades" aria-label="Elige tu calidad"><h2>Elige tu calidad <small>${g.length} opciones para este repuesto</small></h2>${filas.join("")}</section>`;
   }
+  function filaHTML(x, arriba, cur, cls) {
+    const u = `#/p/${encodeURIComponent(x.c)}`, mp = [x.m, cap(x.p)].filter(Boolean).map(esc).join(" · ");
+    return `<div class="qrow ${cls}${cur ? " cur" : ""}">${cur ? thumbImg(x) : `<a href="${u}" aria-label="Ver ${esc(x.d)}">${thumbImg(x)}</a>`}
+      <div class="qinfo"><div class="qtop">${arriba}</div>${cur ? `<div class="qd">${esc(x.d)}</div>` : `<a href="${u}"><div class="qd">${esc(x.d)}</div></a>`}<div class="qtop"><span class="cod">${esc(x.c)}</span>${mp ? `<span class="qm">${mp}</span>` : ""}</div></div>
+      <div class="qr">${precio(x)}${cur ? `<span class="vs">${ICON.ok} Viendo</span>` : `<button class="add" type="button" data-add="${esc(x.c)}" aria-label="Agregar ${esc(x.d)}">${ICON.cart}<span class="lbl">Agregar</span></button>`}</div></div>`;
+  }
+  // la otra parte del trabajo: el otro lado, el de escape, el trasero... y despues lo que se cambia junto
+  function otraParteHTML(i) {
+    const l = (i.r || []).map(([c, e]) => [BY.get(c), e]).filter(([x]) => x);
+    if (!l.length) return "";
+    const par = l.some(([, e]) => e);
+    return `<section class="sec2" id="otraparte" aria-label="Completa tu reparación"><h2>${par ? "Lleva la otra parte" : "Completa tu reparación"} <small>${par ? "para completar el trabajo" : "repuestos para el mismo vehículo"}</small></h2>
+      ${l.map(([x, e]) => filaHTML(x, e ? `<span class="eje">${esc(e)}</span>` : `<span class="eje co">${esc(x.s)}</span>`, false, "")).join("")}</section>`;
+  }
+  const duoHTML = i => { const l = [calidadesHTML(i), otraParteHTML(i)].filter(Boolean); return l.length ? `<div class="duo${l.length === 1 ? " solo" : ""}">${l.join("")}</div>` : ""; };
 
   function renderProducto(cod, conVideo) {
     const i = BY.get(cod);
@@ -1120,9 +1145,10 @@ dialog.sheet { margin: 0 auto 0 0; height: 100%; max-height: 100%; width: min(34
         <div class="box">
           <div><span class="tag">${esc(i.c)}</span></div>
           <h1>${esc(i.d)}</h1>
+          ${kHTML(i, true)}
           ${compat}
           <div class="buy">
-            ${precio(i, true)}${tierHTML(i.q, true)}
+            ${precio(i, true)}
             <span class="pnote">${i.pr > 0 ? "Precio detalle referencial · despacho por definir" : "Te confirmamos el precio por WhatsApp o en tienda"}</span>
             ${grupo.length > 1 ? `<button class="qhint" type="button" id="bQ">Disponible en ${qs.length > 1 ? qs.length + " calidades" : grupo.length + " opciones"}${desde < Infinity ? ` · desde ${clp(desde)}` : ""} ↓</button>` : ""}
             <div class="qty"><button type="button" data-q="-1" aria-label="Menos">−</button><input id="qn" type="number" min="1" value="1" aria-label="Cantidad"><button type="button" data-q="1" aria-label="Más">+</button></div>
@@ -1137,7 +1163,7 @@ dialog.sheet { margin: 0 auto 0 0; height: 100%; max-height: 100%; width: min(34
           </tbody></table>
         </div>
       </div>
-      ${calidadesHTML(i)}
+      ${duoHTML(i)}
       <section class="sec2" aria-label="Aplicaciones"><h2>Aplicaciones <small>${marcas.length ? `${(i.a || []).length} versiones · toca una marca para ver sus modelos` : ""}</small></h2>${aplH}</section>
       <section class="sec2" aria-label="Referencias OEM"><h2>Referencias OEM <small>${oem.length ? oem.length + " número" + (oem.length === 1 ? "" : "s") + " de parte" : ""}</small></h2>${oemH}</section>
       ${relHTML("Podría interesarte", `Más de <b>${esc(i.f)}</b>${vehOn(v) ? ` para tu ${esc(veh)}` : " para los mismos vehículos"}`, r)}`;
@@ -1319,11 +1345,18 @@ dialog.sheet { margin: 0 auto 0 0; height: 100%; max-height: 100%; width: min(34
       <div class="pt"><b>Arma tu mantención</b><span>Filtros de aceite, aire, polen y combustible + bujías que calzan con tu auto, en la calidad que prefieras.</span></div>
       <a class="btn pri" href="#/mantencion">Armar mi kit</a></section>`;
   }
+  function topHTML() {
+    const l = ITEMS.filter(i => i.tv).sort((a, b) => a.tv - b.tv), vistos = {};
+    const t = l.filter(i => (vistos[i.s] = (vistos[i.s] || 0) + 1) <= 2).slice(0, 12);   // hasta 2 por categoria, para que no sean puros filtros
+    if (!t.length) return "";
+    return `<section class="rel topv" aria-label="Top ventas" style="margin:0 0 26px"><div class="rhead" style="display:flex;align-items:flex-end;justify-content:space-between;gap:8px 16px;flex-wrap:wrap;margin-bottom:12px"><div><h3>Top ventas</h3><p class="rsub" style="margin-bottom:0">Lo que más llevan nuestros clientes.</p></div><a class="vall" href="#/top">Ver todo (${l.length}) ${ICON.car}</a></div>
+      <div class="strip">${t.map(i => card(i, { sub: true })).join("")}</div></section>`;
+  }
   function reelHTML(i, k, extra) {
     const v = curVeh();
     return `<a class="reel" href="#/p/${encodeURIComponent(i.c)}" data-reel="${esc(i.v)}" data-ri="${k}"><img src="${esc(i.vp || (i.i || [])[0] || "")}" alt="" loading="lazy"><span class="rp">${ICON.play}</span>
       ${extra && vehOn(v) && fitsVeh(i, v) ? `<span class="rfit">${ICON.ok} Compatible</span>` : ""}
-      <span class="ro">${extra ? tierHTML(i.q) : ""}<b>${esc(extra ? i.d : i.s)}</b><small>${esc(i.c)}</small>${precio(i)}</span></a>`;
+      <span class="ro"><b>${esc(extra ? i.d : i.s)}</b><small>${esc(i.c)}</small>${precio(i)}</span></a>`;
   }
   const VIDS = () => ITEMS.filter(i => i.v && !i.x);
   function reelsHTML() {
@@ -1384,7 +1417,7 @@ dialog.sheet { margin: 0 auto 0 0; height: 100%; max-height: 100%; width: min(34
         <div class="rpbody">${n > 1 ? `<button class="vnav prev" type="button" aria-label="Video anterior">‹</button>` : ""}
           <div class="rpvid"><video src="${esc(i.v)}"${i.vp ? ` poster="${esc(i.vp)}"` : ""} controls autoplay muted loop playsinline></video></div>
           <div class="rpinfo"><span class="tag">${esc(i.c)}</span><h3>${esc(i.d)}</h3>
-            <div class="qm">${tierHTML(i.q)} ${esc([i.m, cap(i.p)].filter(Boolean).join(" · "))}</div>
+            ${kHTML(i)}<div class="qm">${esc([i.m, cap(i.p)].filter(Boolean).join(" · "))}</div>
             ${vehOn(v) ? (fitsVeh(i, v) ? `<span class="fit ok">${ICON.ok} Compatible con tu vehículo</span>` : `<span class="fit no">No confirmado para tu vehículo</span>`) : ""}
             <div class="note">${esc(i.f)} › ${esc(i.s)}</div>
             ${precio(i, true)}
@@ -1549,11 +1582,13 @@ dialog.sheet { margin: 0 auto 0 0; height: 100%; max-height: 100%; width: min(34
   $("#q").addEventListener("input", e => { clearTimeout(tq); tq = setTimeout(() => { S.q = e.target.value.trim(); S.lim = PAGE; if (location.hash.startsWith("#/p/") || location.hash === "#/pago" || location.hash === "#/mantencion" || location.hash === "#/videos") go(casa()); else refresh(); }, 180); });
   function toast(t) { const el = $("#toast"); el.textContent = t; el.classList.add("show"); clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove("show"), 1700); }
   function go(h) { if (location.hash === h) refresh(); else location.hash = h; }
+  $("#bTop").onclick = e => { e.preventDefault(); limpiarCatalogo(); S.lim = PAGE; go("#/top"); window.scrollTo(0, 0); };
   $("#bOf").onclick = e => { e.preventDefault(); limpiarCatalogo(); S.lim = PAGE; go("#/ofertas"); window.scrollTo(0, 0); };
   function refresh() {
     const ruta = location.hash.split("?")[0];
-    if (ruta === "#/ofertas") S.of = true;
-    else if (!ruta.startsWith("#/p/")) S.of = false;   // la ficha recuerda si se venia de Ofertas
+    if (ruta === "#/ofertas") { S.of = true; S.tv = false; }
+    else if (ruta === "#/top") { S.tv = true; S.of = false; }
+    else if (!ruta.startsWith("#/p/")) S.of = S.tv = false;   // la ficha recuerda si se venia de Ofertas
     renderVeh();
     const h = decodeURIComponent(location.hash.slice(1) || "/");
     clearInterval(heroTimer);
