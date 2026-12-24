@@ -15,9 +15,9 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
 <style>
-/* Tienda OM (maqueta): franja morada con buscador y carrito, barra de vehiculo en cascada, familias a la izquierda con conteo,
+/* Tienda OM: franja morada con buscador y carrito, barra de vehiculo en cascada, familias a la izquierda con conteo,
    catalogo a la derecha (cuadricula o filas), ficha de producto con dato tecnico al lado de la foto, aplicaciones y OEM desplegables,
-   fila "Podria interesarte", carrito lateral, ruta de pago visible (sin procesar pagos) y cuenta con "Mi auto". */
+   fila "Podria interesarte", carrito lateral, pedido por WhatsApp y "Mi auto". */
 :root {
   --bg: #f4f2f8; --surface: #ffffff; --ink: #1f1530; --muted: #6b6380; --line: #e4dfed; --line-2: #d6cfe3;
   --band: #522d83; --band-2: #3f1f6b; --band-ink: #ffffff; --band-muted: #d8cceb;
@@ -543,8 +543,6 @@ dialog.sheet { margin: 0 auto 0 0; height: 100%; max-height: 100%; width: min(34
 .msum .ml { display: flex; justify-content: space-between; gap: 10px; font-size: 13.5px; padding: 7px 0; border-bottom: 1px solid var(--line); }
 .msum .ml span { color: var(--muted); }
 .msum .ml b { font-variant-numeric: tabular-nums; white-space: nowrap; }
-.mrem { display: flex; gap: 8px; }
-.mrem input { flex: 1; min-width: 0; font: inherit; padding: 9px 11px; border: 1px solid var(--line-2); border-radius: 10px; background: var(--bg); color: var(--ink); }
 .mpick-car { display: grid; gap: 12px; margin-top: 20px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); box-shadow: var(--shadow); padding: 18px 20px; }
 .mpick-car h3 { margin: 0; font-family: var(--f-display); text-transform: uppercase; font-size: 22px; }
 .mpick-car .chips { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -655,7 +653,7 @@ dialog.sheet { margin: 0 auto 0 0; height: 100%; max-height: 100%; width: min(34
 <footer class="foot-site"><div class="inner"><span>Oriental Motors · Repuestos con stock en tienda y bodega</span><span id="gen"></span></div></footer>
 
 <dialog class="drawer" id="dCarro" aria-label="Carrito"></dialog>
-<dialog class="modal" id="dCuenta" aria-label="Mi cuenta"></dialog>
+<dialog class="modal" id="dCuenta" aria-label="Mi auto"></dialog>
 <dialog class="sheet" id="dFil" aria-label="Filtros"></dialog>
 <dialog class="visor" id="dFoto" aria-label="Fotos del producto"></dialog>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -664,7 +662,7 @@ dialog.sheet { margin: 0 auto 0 0; height: 100%; max-height: 100%; width: min(34
   <span class="lbl">WhatsApp</span>
 </button>
 
-<script src="datos.js?v=202612241132"></script>
+<script src="datos.js?v=202612241212"></script>
 <script>
 (function () {
   "use strict";
@@ -1149,7 +1147,7 @@ dialog.sheet { margin: 0 auto 0 0; height: 100%; max-height: 100%; width: min(34
           ${compat}
           <div class="buy">
             ${precio(i, true)}
-            <span class="pnote">${i.pr > 0 ? "Precio detalle referencial · despacho por definir" : "Te confirmamos el precio por WhatsApp o en tienda"}</span>
+            <span class="pnote">${i.pr > 0 ? "Precio referencial · te confirmamos stock y entrega por WhatsApp" : "Te confirmamos el precio por WhatsApp o en tienda"}</span>
             ${grupo.length > 1 ? `<button class="qhint" type="button" id="bQ">Disponible en ${qs.length > 1 ? qs.length + " calidades" : grupo.length + " opciones"}${desde < Infinity ? ` · desde ${clp(desde)}` : ""} ↓</button>` : ""}
             <div class="qty"><button type="button" data-q="-1" aria-label="Menos">−</button><input id="qn" type="number" min="1" value="1" aria-label="Cantidad"><button type="button" data-q="1" aria-label="Más">+</button></div>
             <button class="add" type="button" id="bAdd">${ICON.cart} Agregar al carrito</button>
@@ -1232,7 +1230,7 @@ dialog.sheet { margin: 0 auto 0 0; height: 100%; max-height: 100%; width: min(34
     if (!d.open) d.showModal();
   }
 
-  // ---------------- arma tu mantencion (maqueta: arma el kit con lo que hay cargado para el vehiculo)
+  // ---------------- arma tu mantencion (arma el kit con lo que hay cargado para el vehiculo)
   const KIT = [
     { k: "aceite", n: "Filtro de aceite", d: "Se cambia junto con el aceite", ico: "oil", f: i => i.s === "Filtro aceite", cant: 1 },
     { k: "aire", n: "Filtro de aire", d: "Aire que entra al motor", ico: "air", f: i => i.s === "Filtro aire", cant: 1 },
@@ -1323,8 +1321,7 @@ dialog.sheet { margin: 0 auto 0 0; height: 100%; max-height: 100%; width: min(34
       <div class="tot"><span>Total kit</span><b>${clp(tot)}</b></div>
       ${nCons ? `<div class="note">${nCons} producto${nCons === 1 ? "" : "s"} sin precio: te lo confirmamos antes de pagar.</div>` : ""}
       <button class="btn pri" type="button" id="mAdd"${sel.length ? "" : " disabled"}>${ICON.cart} Agregar kit al carrito (${sel.reduce((a, x) => a + x.cant, 0)})</button>
-      <div class="note">Precios referenciales de la maqueta · mano de obra no incluida.</div>
-      <div class="carbox"><h4>Recuérdame la próxima</h4><div class="mrem"><input id="mKm" inputmode="numeric" placeholder="Kilometraje actual"><button class="btn sec" type="button" id="mRem">Avísame</button></div><span class="note">Te avisamos por correo o WhatsApp cuando toque la siguiente mantención.</span></div>
+      <div class="note">Precios referenciales · mano de obra no incluida.</div>
     </aside></div>`;
     $("#app").innerHTML = h;
     if (!keep) window.scrollTo(0, 0);
@@ -1336,7 +1333,6 @@ dialog.sheet { margin: 0 auto 0 0; height: 100%; max-height: 100%; width: min(34
     document.querySelectorAll("[data-pk]").forEach(b => b.onclick = () => { KS.pick[b.dataset.pk] = b.dataset.c; KS.off[b.dataset.pk] = false; renderMantencion(true); });
     document.querySelectorAll("[data-wsp]").forEach(b => b.onclick = () => abreWsp(`Hola, busco ${b.dataset.wsp.toLowerCase()}${vehTxt() ? ` para ${vehTxt()}` : ""}.`));
     $("#mAdd").onclick = () => { const c = carro(); sel.forEach(x => c[x.pick.c] = (c[x.pick.c] || 0) + x.cant); setCarro(c); toast(`Kit agregado al carrito · ${sel.length} repuesto${sel.length === 1 ? "" : "s"}`); abrirCarro(); };
-    $("#mRem").onclick = () => toast("Recordatorio de mantención: próximamente");
   }
 
   // ---------------- portada: entrada a la mantencion y productos en video
@@ -1491,9 +1487,9 @@ dialog.sheet { margin: 0 auto 0 0; height: 100%; max-height: 100%; width: min(34
     return `Hola, necesito ayuda para encontrar un repuesto${veh ? ` para ${veh}` : ""}.`;
   }
 
-  // ---------------- cuenta y mi auto (maqueta: queda solo en este navegador)
-  const cuenta = () => store.get("om_cuenta", null);
-  const preferido = () => { const u = cuenta(); return u && u.sesion && u.autos && (u.autos.find(a => a.pref) || u.autos[0]) || null; };
+  // ---------------- mi auto (queda solo en este navegador; sin correo ni clave)
+  const cuenta = () => { const u = store.get("om_cuenta", null) || {}; if (u.pw || u.email) store.set("om_cuenta", { autos: u.autos || [] }); return { autos: u.autos || [] }; };
+  const preferido = () => { const l = cuenta().autos; return l.find(a => a.pref) || l[0] || null; };
   const autoTxt = a => [cap(a.marca), a.modelo, a.motor, a.anio].filter(Boolean).join(" ");
   function usarAuto(a) { setVeh(a); S.miAuto = true; renderVeh(); }
   function selectorAuto(id) {
@@ -1519,61 +1515,25 @@ dialog.sheet { margin: 0 auto 0 0; height: 100%; max-height: 100%; width: min(34
   }
   function abrirCuenta() {
     const d = $("#dCuenta"), u = cuenta();
-    if (u && u.sesion) {
-      d.innerHTML = `<div class="mw"><div style="display:flex;justify-content:space-between;align-items:center"><h2>Hola, ${esc(u.nombre.split(" ")[0])}</h2><button class="xbtn" type="button" data-close>Cerrar</button></div>
-        <div class="note">${esc(u.email)}</div>
-        <div class="carbox"><h4>Mis autos</h4>
+    d.innerHTML = `<div class="mw"><div style="display:flex;justify-content:space-between;align-items:center"><h2>Mi auto</h2><button class="xbtn" type="button" data-close>Cerrar</button></div>
+      <div class="note">Guarda tu auto y te mostramos primero lo que le sirve. Queda guardado solo en este navegador.</div>
+      <div class="carbox">
           ${(u.autos || []).length ? u.autos.map((a, k) => `<div class="myc"><button class="star${a.pref ? " on" : ""}" type="button" data-pref="${k}" title="Auto preferido" aria-label="Marcar como preferido">★</button><div class="nm">${esc(autoTxt(a))}<small>${a.pref ? "Auto preferido · se aplica al entrar" : "Toca la estrella para hacerlo preferido"}</small></div><button class="link" type="button" data-usar="${k}">Ver repuestos</button><button class="link" type="button" data-qa="${k}">Quitar</button></div>`).join("") : `<div class="note">Aún no agregas autos.</div>`}
-          <div id="selA"></div><button class="btn sec" type="button" id="bAddA">Agregar auto</button><span class="err" id="eA"></span>
-        </div>
-        <div class="warnbar">Maqueta: la cuenta y tus autos se guardan solo en este navegador.</div>
-        <button class="btn" type="button" id="bSalir">Cerrar sesión</button></div>`;
-      const st = selectorAuto("selA");
-      $("#bAddA", d).onclick = () => {
-        if (!st.marca || !st.modelo) { $("#eA", d).textContent = "Elige al menos marca y modelo."; return; }
-        const x = cuenta(); x.autos = x.autos || []; x.autos.push({ marca: st.marca, modelo: st.modelo, motor: st.motor, anio: st.anio, pref: !x.autos.length });
-        store.set("om_cuenta", x); abrirCuenta(); renderVeh();
-      };
-      d.querySelectorAll("[data-pref]").forEach(b => b.onclick = () => { const x = cuenta(); x.autos.forEach((a, k) => a.pref = k === +b.dataset.pref); store.set("om_cuenta", x); abrirCuenta(); renderVeh(); });
-      d.querySelectorAll("[data-qa]").forEach(b => b.onclick = () => { const x = cuenta(); x.autos.splice(+b.dataset.qa, 1); if (x.autos.length && !x.autos.some(a => a.pref)) x.autos[0].pref = true; store.set("om_cuenta", x); abrirCuenta(); renderVeh(); });
-      d.querySelectorAll("[data-usar]").forEach(b => b.onclick = () => { const a = cuenta().autos[+b.dataset.usar]; d.close(); usarAuto(a); go("#/"); });
-      $("#bSalir", d).onclick = () => { const x = cuenta(); x.sesion = false; store.set("om_cuenta", x); d.close(); if (S.miAuto) setVeh({}); pintaCuenta(); renderVeh(); };
-    } else {
-      const crear = !u;
-      d.innerHTML = `<div class="mw"><div style="display:flex;justify-content:space-between;align-items:center"><h2>Mi cuenta</h2><button class="xbtn" type="button" data-close>Cerrar</button></div>
-        <div class="tabs" role="tablist"><button type="button" role="tab" data-tab="in" aria-selected="${!crear}">Ingresar</button><button type="button" role="tab" data-tab="up" aria-selected="${crear}">Crear cuenta</button></div>
-        <form id="fIn"${crear ? " hidden" : ""} class="mw" style="padding:0">
-          <label class="fld"><span>Correo</span><input name="email" type="email" required autocomplete="email"></label>
-          <label class="fld"><span>Contraseña</span><input name="pw" type="password" required autocomplete="current-password"></label>
-          <span class="err" id="eIn"></span><button class="btn pri" type="submit">Ingresar</button></form>
-        <form id="fUp"${crear ? "" : " hidden"} class="mw" style="padding:0">
-          <label class="fld"><span>Nombre</span><input name="nombre" required autocomplete="name"></label>
-          <div class="two"><label class="fld"><span>Correo</span><input name="email" type="email" required autocomplete="email"></label><label class="fld"><span>Contraseña</span><input name="pw" type="password" required minlength="4" autocomplete="new-password"></label></div>
-          <div class="carbox"><h4>Mi auto <span class="note" style="text-transform:none;letter-spacing:0">(opcional)</span></h4><div id="selU"></div><span class="note">Lo usamos para mostrarte primero lo que le sirve.</span></div>
-          <span class="err" id="eUp"></span><button class="btn pri" type="submit">Crear cuenta</button></form>
-        <div class="warnbar">Maqueta: los datos se guardan solo en este navegador, no se envían a ningún servidor.</div></div>`;
-      const st = selectorAuto("selU");
-      d.querySelectorAll("[data-tab]").forEach(b => b.onclick = () => {
-        d.querySelectorAll("[data-tab]").forEach(x => x.setAttribute("aria-selected", x === b));
-        $("#fIn", d).hidden = b.dataset.tab !== "in"; $("#fUp", d).hidden = b.dataset.tab !== "up";
-      });
-      $("#fIn", d).onsubmit = e => {
-        e.preventDefault(); const f = new FormData(e.target), x = cuenta();
-        if (!x || x.email.toLowerCase() !== String(f.get("email")).toLowerCase() || x.pw !== f.get("pw")) { $("#eIn", d).textContent = "Correo o contraseña no coinciden (en esta maqueta, crea primero la cuenta)."; return; }
-        x.sesion = true; store.set("om_cuenta", x); d.close(); entrar();
-      };
-      $("#fUp", d).onsubmit = e => {
-        e.preventDefault(); const f = new FormData(e.target);
-        const autos = st.marca && st.modelo ? [{ marca: st.marca, modelo: st.modelo, motor: st.motor, anio: st.anio, pref: true }] : [];
-        store.set("om_cuenta", { nombre: String(f.get("nombre")).trim(), email: String(f.get("email")).trim(), pw: f.get("pw"), autos, sesion: true });
-        d.close(); entrar(); toast("Cuenta creada");
-      };
-    }
+        <div id="selA"></div><button class="btn pri" type="button" id="bAddA">Guardar auto</button><span class="err" id="eA"></span>
+      </div></div>`;
+    const st = selectorAuto("selA");
+    $("#bAddA", d).onclick = () => {
+      if (!st.marca || !st.modelo) { $("#eA", d).textContent = "Elige al menos marca y modelo."; return; }
+      const x = cuenta(); x.autos = x.autos || []; x.autos.push({ marca: st.marca, modelo: st.modelo, motor: st.motor, anio: st.anio, pref: !x.autos.length });
+      store.set("om_cuenta", x); abrirCuenta(); pintaCuenta(); renderVeh();
+    };
+    d.querySelectorAll("[data-pref]").forEach(b => b.onclick = () => { const x = cuenta(); x.autos.forEach((a, k) => a.pref = k === +b.dataset.pref); store.set("om_cuenta", x); abrirCuenta(); pintaCuenta(); renderVeh(); });
+    d.querySelectorAll("[data-qa]").forEach(b => b.onclick = () => { const x = cuenta(); x.autos.splice(+b.dataset.qa, 1); if (x.autos.length && !x.autos.some(a => a.pref)) x.autos[0].pref = true; store.set("om_cuenta", x); abrirCuenta(); pintaCuenta(); renderVeh(); });
+    d.querySelectorAll("[data-usar]").forEach(b => b.onclick = () => { const a = cuenta().autos[+b.dataset.usar]; d.close(); usarAuto(a); go("#/"); });
     d.querySelectorAll("[data-close]").forEach(b => b.onclick = () => d.close());
     if (!d.open) d.showModal();
   }
-  function entrar() { pintaCuenta(); const m = preferido(); if (m) usarAuto(m); else renderVeh(); }
-  function pintaCuenta() { const u = cuenta(); $("#lCuenta").textContent = u && u.sesion ? u.nombre.split(" ")[0] : "Ingresar"; }
+  function pintaCuenta() { $("#lCuenta").textContent = "Mi auto"; }
   $("#bCuenta").onclick = abrirCuenta;
   $(".logo").onclick = e => { e.preventDefault(); inicio(); };
 
@@ -1598,12 +1558,25 @@ dialog.sheet { margin: 0 auto 0 0; height: 100%; max-height: 100%; width: min(34
     else if (h === "/videos") renderVideos();
     else renderCatalogo();
   }
+  // foto que no carga: se prueba la siguiente del producto y, si no hay, queda como "Sin foto"
+  document.addEventListener("error", e => {
+    const im = e.target; if (!(im instanceof HTMLImageElement)) return;
+    const u = im.getAttribute("src"); let it = null;
+    ITEMS.forEach(i => { if ((i.i || []).includes(u)) { i.i = i.i.filter(x => x !== u); it = it || i; } if (i.vp === u) { i.vp = ""; it = it || i; } });
+    const b = im.closest(".thumbs button, .vthumbs button"); if (b) { b.remove(); return; }
+    const cod = im.closest("[data-ph]"), i = (cod && BY.get(cod.dataset.ph)) || it, sig = i && (i.i || [])[0];
+    if (sig && sig !== u) { im.src = sig; return; }
+    const ph = im.closest(".ph"), q = im.closest(".qimg");
+    if (ph) { ph.classList.add("vacia"); ph.querySelectorAll(".pdots").forEach(x => x.remove()); im.outerHTML = ICON.photo + "<small>Sin foto</small>"; }
+    else if (q || im.closest("#big, .vimg")) { q && q.classList.add("vacia"); im.outerHTML = ICON.photo; }
+    else im.remove();
+  }, true);
   window.addEventListener("hashchange", refresh);
   document.addEventListener("click", e => { const d = e.target.closest("dialog"); if (d && e.target === d) d.close(); });
   if (D.logo) { const li = $("#logoImg"); li.src = D.logo; li.hidden = false; $(".logo").classList.add("con-img"); }
   $("#bWsp").onclick = () => abreWsp(consultaTxt());
   const nVis = ITEMS.filter(i => !i.x).length;
-  $("#gen").textContent = (D.muestra ? `Maqueta con ${nVis} productos de muestra · ` : `${nVis} productos · `) + "datos al " + (D.generado || "");
+  $("#gen").textContent = `${nVis} productos · precios y stock al ${(D.generado || "").slice(0, 10)}`;
   pintaBadge(); pintaCuenta();
   const m = preferido();
   if (m) { S.marca = m.marca; S.modelo = m.modelo; S.motor = m.motor || ""; S.anio = m.anio ? String(m.anio) : ""; S.miAuto = true; }
