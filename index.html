@@ -645,12 +645,12 @@ dialog.sheet { margin: 0 auto 0 0; height: 100%; max-height: 100%; width: min(34
 <dialog class="sheet" id="dFil" aria-label="Filtros"></dialog>
 <dialog class="visor" id="dFoto" aria-label="Fotos del producto"></dialog>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
-<button class="wsp" id="bWsp" type="button" aria-label="Escríbenos por WhatsApp (próximamente)">
+<button class="wsp" id="bWsp" type="button" aria-label="Escríbenos por WhatsApp">
   <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-12.3 7.5L3 21l2-5.5A8.5 8.5 0 1 1 21 11.5z"/><path d="M9 9.5c0 3 2.5 5.5 5.5 5.5l1.2-1.4-2-1-1 .8c-.9-.4-1.7-1.2-2.1-2.1l.8-1-1-2z" fill="currentColor" stroke="none"/></svg>
   <span class="lbl">WhatsApp</span>
 </button>
 
-<script src="datos.js?v=202612241113"></script>
+<script src="datos.js?v=202612241119"></script>
 <script>
 (function () {
   "use strict";
@@ -1277,7 +1277,7 @@ dialog.sheet { margin: 0 auto 0 0; height: 100%; max-height: 100%; width: min(34
       ${L.map(x => {
         const l = x.l;
         if (x.sin === "diesel") return `<div class="mline off"><div class="mlh"><input class="mchk" type="checkbox" disabled aria-label="${esc(l.n)}"><span class="mico">${ICON[l.ico]}</span><div class="mlt"><b>${esc(l.n)}</b><small>Tu motor es diésel: no usa bujías</small></div></div></div>`;
-        if (!x.pick) return `<div class="mline off"><div class="mlh"><input class="mchk" type="checkbox" disabled aria-label="${esc(l.n)}"><span class="mico">${ICON[l.ico]}</span><div class="mlt"><b>${esc(l.n)}</b><small>${esc(l.d)}</small></div></div><div class="mnone">Aún no tenemos este repuesto cargado para tu vehículo. <button class="link" type="button" data-wsp>Consúltanos</button></div></div>`;
+        if (!x.pick) return `<div class="mline off"><div class="mlh"><input class="mchk" type="checkbox" disabled aria-label="${esc(l.n)}"><span class="mico">${ICON[l.ico]}</span><div class="mlt"><b>${esc(l.n)}</b><small>${esc(l.d)}</small></div></div><div class="mnone">Aún no tenemos este repuesto cargado para tu vehículo. <button class="link" type="button" data-wsp="${esc(l.n)}">Consúltanos</button></div></div>`;
         const p = x.pick, distinta = p.q !== KS.tier && !KS.pick[l.k];
         const porQ = TORD.map(q => [q, x.ops.filter(o => (TIER[o.q] ? o.q : "E") === q).sort((a, b) => (b.pr > 0) - (a.pr > 0) || a.pr - b.pr)]).filter(([, a]) => a.length);
         return `<div class="mline${x.on ? "" : " off"}">
@@ -1308,7 +1308,7 @@ dialog.sheet { margin: 0 auto 0 0; height: 100%; max-height: 100%; width: min(34
     document.querySelectorAll("[data-on]").forEach(b => b.onchange = () => { KS.off[b.dataset.on] = !b.checked; renderMantencion(true); });
     document.querySelectorAll("[data-cn]").forEach(b => b.onclick = () => { const k = b.dataset.cn, x = L.find(y => y.l.k === k); KS.cant[k] = Math.max(1, x.cant + +b.dataset.d); renderMantencion(true); });
     document.querySelectorAll("[data-pk]").forEach(b => b.onclick = () => { KS.pick[b.dataset.pk] = b.dataset.c; KS.off[b.dataset.pk] = false; renderMantencion(true); });
-    document.querySelectorAll("[data-wsp]").forEach(b => b.onclick = () => toast("WhatsApp: número por definir (próximamente)"));
+    document.querySelectorAll("[data-wsp]").forEach(b => b.onclick = () => abreWsp(`Hola, busco ${b.dataset.wsp.toLowerCase()}${vehTxt() ? ` para ${vehTxt()}` : ""}.`));
     $("#mAdd").onclick = () => { const c = carro(); sel.forEach(x => c[x.pick.c] = (c[x.pick.c] || 0) + x.cant); setCarro(c); toast(`Kit agregado al carrito · ${sel.length} repuesto${sel.length === 1 ? "" : "s"}`); abrirCarro(); };
     $("#mRem").onclick = () => toast("Recordatorio de mantención: próximamente");
   }
@@ -1432,43 +1432,30 @@ dialog.sheet { margin: 0 auto 0 0; height: 100%; max-height: 100%; width: min(34
     const d = $("#dCarro"), l = lineas();
     d.innerHTML = `<div class="dw"><div class="dh"><h2>Tu carrito</h2><button class="xbtn" type="button" data-close>Cerrar</button></div>
       <div class="db">${l.length ? l.map(([i, n]) => lineaHTML(i, n, true)).join("") + (l.some(([i]) => !(i.pr > 0)) ? `<div class="note" style="margin-top:10px">Los productos sin precio se confirman por WhatsApp o en tienda.</div>` : "") : `<div class="empty" style="margin-top:16px"><b>Tu carrito está vacío</b>Agrega repuestos desde el catálogo.</div>`}</div>
-      <div class="df"><div class="tot"><span>Subtotal</span><b>${clp(total())}</b></div><div class="note">Despacho e impuestos se calculan en el pago.</div>
-      <button class="btn pri" type="button" id="bPagar"${l.length ? "" : " disabled"}>Ir a pagar</button><button class="btn" type="button" data-close>Seguir comprando</button></div></div>`;
+      <div class="df"><div class="tot"><span>Subtotal</span><b>${clp(total())}</b></div><div class="note">Precio referencial. Te confirmamos stock, precio y entrega por WhatsApp.</div>
+      <button class="btn pri" type="button" id="bPagar"${l.length ? "" : " disabled"}>Enviar pedido por WhatsApp</button><button class="btn" type="button" data-close>Seguir comprando</button></div></div>`;
     d.querySelectorAll("[data-close]").forEach(b => b.onclick = () => d.close());
     d.querySelectorAll("[data-cq]").forEach(b => b.onclick = () => { const c = carro(); c[b.dataset.cq] = Math.max(1, (c[b.dataset.cq] || 1) + +b.dataset.d); setCarro(c); abrirCarro(); });
     d.querySelectorAll("[data-rm]").forEach(b => b.onclick = () => { const c = carro(); delete c[b.dataset.rm]; setCarro(c); abrirCarro(); });
-    $("#bPagar", d).onclick = () => { d.close(); go("#/pago"); };
+    $("#bPagar", d).onclick = () => abreWsp(pedidoTxt());
     if (!d.open) d.showModal();
   }
   $("#bCarro").onclick = abrirCarro;
 
-  // ---------------- ruta de pago (visible, sin procesar)
-  function renderPago() {
-    const l = lineas(), u = cuenta();
-    if (!l.length) { $("#app").innerHTML = `<div class="empty"><b>No hay productos en el carrito</b><a class="link" href="#/">Ir al catálogo</a></div>`; return; }
-    $("#app").innerHTML = `<div class="crumbs back"><button type="button" onclick="history.back()">‹ Volver</button></div>
-      <div class="ttl" style="margin-bottom:14px">Finalizar compra</div>
-      <div class="warnbar" style="margin-bottom:14px">Ruta de pago en definición: esta maqueta muestra los pasos pero todavía no procesa pagos ni crea pedidos.</div>
-      <div class="pay"><div>
-        <div class="step"><h3><i>1</i>Tus datos</h3>
-          <div class="two"><label class="fld"><span>Nombre</span><input value="${esc(u ? u.nombre : "")}" autocomplete="name"></label><label class="fld"><span>RUT</span><input placeholder="12.345.678-9"></label></div>
-          <div class="two"><label class="fld"><span>Correo</span><input type="email" value="${esc(u ? u.email : "")}" autocomplete="email"></label><label class="fld"><span>Teléfono</span><input placeholder="+56 9 …" autocomplete="tel"></label></div>
-          ${u ? "" : `<button class="link" type="button" id="bLog" style="justify-self:start">¿Ya tienes cuenta? Ingresa</button>`}
-        </div>
-        <div class="step"><h3><i>2</i>Entrega</h3>
-          <label class="opt"><input type="radio" name="ent" checked><span><b>Retiro en tienda</b><small>Dirección y horario por definir</small></span></label>
-          <label class="opt"><input type="radio" name="ent"><span><b>Despacho a domicilio</b><small>Comunas, costos y plazos por definir</small></span></label>
-        </div>
-        <div class="step off"><h3><i>3</i>Pago</h3>
-          <div class="paym"><div>Medio de pago 1<br>por definir</div><div>Medio de pago 2<br>por definir</div><div>Transferencia<br>por definir</div></div>
-          <button class="btn pri" type="button" disabled>Pagar ${clp(total())}</button>
-          <span class="note">El botón se activa cuando se defina el medio de pago.</span>
-        </div>
-      </div>
-      <aside class="step sum"><h3>Resumen</h3>${l.map(([i, n]) => lineaHTML(i, n, false)).join("")}
-        <div class="tot"><span>Subtotal</span><b>${clp(total())}</b></div><div class="tot"><span>Despacho</span><span class="note">por definir</span></div></aside></div>`;
-    $("#bLog") && ($("#bLog").onclick = abrirCuenta);
-    window.scrollTo(0, 0);
+  // ---------------- WhatsApp: pedido del carrito y consultas
+  const WSP = "56988151356";
+  const abreWsp = t => window.open(`https://wa.me/${WSP}?text=${encodeURIComponent(t)}`, "_blank", "noopener");
+  const vehTxt = () => { const v = curVeh(); return vehOn(v) ? [cap(v.marca), v.modelo, v.motor, v.anio].filter(Boolean).join(" ") : ""; };
+  function pedidoTxt() {
+    const l = lineas(), veh = vehTxt(), falta = l.some(([i]) => !(i.pr > 0));
+    // desde el producto 31 va solo codigo y cantidad, para que el mensaje no quede cortado
+    const f = ([i, n], k) => k < 30 ? `${n} x ${i.d}\nCódigo ${i.c} · ${i.pr > 0 ? clp(i.pr * n) : "precio por confirmar"}` : `${n} x ${i.c}`;
+    return `Hola, quiero hacer este pedido:\n\n${l.map(f).join("\n\n")}\n\nSubtotal referencial: ${clp(total())}${falta ? " (faltan productos por confirmar precio)" : ""}${veh ? `\nVehículo: ${veh}` : ""}\n\n¿Me confirman stock, precio y entrega?`;
+  }
+  function consultaTxt() {
+    const m = /^#\/p\/([^/?]+)/.exec(location.hash), i = m && BY.get(decodeURIComponent(m[1])), veh = vehTxt();
+    if (i) return `Hola, consulto por ${i.d}\nCódigo ${i.c}${i.pr > 0 ? ` · ${clp(i.pr)}` : ""}${veh ? `\nVehículo: ${veh}` : ""}`;
+    return `Hola, necesito ayuda para encontrar un repuesto${veh ? ` para ${veh}` : ""}.`;
   }
 
   // ---------------- cuenta y mi auto (maqueta: queda solo en este navegador)
@@ -1571,7 +1558,7 @@ dialog.sheet { margin: 0 auto 0 0; height: 100%; max-height: 100%; width: min(34
     const h = decodeURIComponent(location.hash.slice(1) || "/");
     clearInterval(heroTimer);
     if (h.startsWith("/p/")) { const r = h.slice(3).split("/"); renderProducto(r[0], r[1] === "video"); }
-    else if (h === "/pago") renderPago();
+    else if (h === "/pago") { location.replace("#/"); abrirCarro(); }
     else if (h === "/mantencion") renderMantencion();
     else if (h === "/videos") renderVideos();
     else renderCatalogo();
@@ -1579,7 +1566,7 @@ dialog.sheet { margin: 0 auto 0 0; height: 100%; max-height: 100%; width: min(34
   window.addEventListener("hashchange", refresh);
   document.addEventListener("click", e => { const d = e.target.closest("dialog"); if (d && e.target === d) d.close(); });
   if (D.logo) { const li = $("#logoImg"); li.src = D.logo; li.hidden = false; $(".logo").classList.add("con-img"); }
-  $("#bWsp").onclick = () => toast("WhatsApp: número por definir (próximamente)");
+  $("#bWsp").onclick = () => abreWsp(consultaTxt());
   const nVis = ITEMS.filter(i => !i.x).length;
   $("#gen").textContent = (D.muestra ? `Maqueta con ${nVis} productos de muestra · ` : `${nVis} productos · `) + "datos al " + (D.generado || "");
   pintaBadge(); pintaCuenta();
